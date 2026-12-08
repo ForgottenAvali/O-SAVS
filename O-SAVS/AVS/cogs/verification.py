@@ -1,7 +1,7 @@
 import random, discord, string, asyncio, re, logging, os, json, hashlib, importlib, time
 
-from typing import Optional
-from datetime import datetime, timezone
+from typing import NamedTuple, Optional
+from datetime import datetime
 from discord import app_commands, Interaction, ui, ButtonStyle
 from discord.ext import commands
 
@@ -51,6 +51,7 @@ PANEL_STATE_FILE = os.path.join(os.path.dirname(__file__), "..", "utils", "panel
 MAINTENANCE_NOTICE = get_text("maintenance", DEFAULT_LANGUAGE)
 
 HIDDEN_LANGUAGE_WINDOW = 300
+LOG_DELAY_SECONDS = 10
 _puzzle_progress: dict[int, tuple[list[str], float]] = {}
 
 
@@ -122,17 +123,42 @@ def notice(text: str, language=None) -> ui.LayoutView:
         items += [sep(), ui.TextDisplay(body)]
     return static_layout(ui.Container(*items, accent_colour=colour))
 
-def log_layout(title: str, colour: discord.Colour, fields: list) -> ui.LayoutView:
+def log_layout(title: str, colour: discord.Colour, fields: list, footer: Optional[str] = None) -> ui.LayoutView:
     details = "\n".join(f"**{name}:** {value}" for name, value in fields)
+    if footer:
+        details += f"\n{footer}"
     return static_layout(
         ui.Container(
             ui.TextDisplay(f"# {title}"),
-            ui.TextDisplay(f"-# <t:{int(discord.utils.utcnow().timestamp())}:F>"),
             sep(),
             ui.TextDisplay(details),
             accent_colour=colour
         )
     )
+
+class Moment(NamedTuple):
+    at: datetime
+    clock: float
+
+def current_moment() -> Moment:
+    return Moment(discord.utils.utcnow(), time.monotonic())
+
+async def send_log(channel: discord.TextChannel, title: str, colour: discord.Colour, fields: list, verified: Optional[Moment] = None):
+    def is_late() -> bool:
+        return verified is not None and time.monotonic() - verified.clock > LOG_DELAY_SECONDS
+
+    def build(late: bool) -> ui.LayoutView:
+        footer = f"Verified at <t:{int(verified.at.timestamp())}:F>" if late else None
+        return log_layout(title, colour, fields, footer)
+
+    late = is_late()
+    message = await channel.send(view=build(late), allowed_mentions=discord.AllowedMentions.none())
+
+    if not late and is_late():
+        try:
+            await message.edit(view=build(True), allowed_mentions=discord.AllowedMentions.none())
+        except discord.HTTPException as e:
+            logging.warning(f"[Log] Could not add the delayed timestamp: {e}")
 
 async def maintenance_blocked(interaction: Interaction, language: Optional[str] = None) -> bool:
     if not await get_maintenance_mode():
@@ -193,6 +219,7 @@ async def finalize_verification(bot: commands.Bot, cog: commands.Cog, interactio
         await interaction.followup.send(view=notice(get_text("linked_vrchat", language, vrc_id=vrchat_id), language), ephemeral=True)
         return False
 
+    verified = current_moment()
     origin_role_added = False
 
     for guild in bot.guilds:
@@ -240,7 +267,8 @@ async def finalize_verification(bot: commands.Bot, cog: commands.Cog, interactio
                     member=member,
                     vrchat_id=vrchat_id,
                     operator=interaction.user if is_origin else bot.user,
-                    reason=log_reason
+                    reason=log_reason,
+                    verified=verified
                 )
             except Exception as e:
                 logging.error(f"[Verify Log Error - {guild.id}] {e}")
@@ -249,7 +277,8 @@ async def finalize_verification(bot: commands.Bot, cog: commands.Cog, interactio
         action="User Verified",
         user=interaction.user,
         vrchat_id=vrchat_id,
-        origin_guild=interaction.guild
+        origin_guild=interaction.guild,
+        verified=verified
     )
 
     success_msg = get_text("verified" if origin_role_added else "linked", language, guild=interaction.guild.name)
@@ -825,7 +854,6 @@ class SetupWizardView(ui.LayoutView):
                 ui.TextDisplay(
                     "Noodle would personally like to thank you for using O-SAVS, we hope you enjoy the system and if you have any issues and or suggestions feel free to reach out in [Noodle's Nexus](https://discord.gg/PeXzxBeUcB)!"
                 ),
-                ui.TextDisplay(f"-# <t:{int(datetime.now(timezone.utc).timestamp())}:F>"),
             )
         )
         try:
@@ -848,6 +876,7 @@ class SetupWizardView(ui.LayoutView):
                     continue
 
                 try:
+                    verified = current_moment()
                     await member.add_roles(verified_role, reason="O-SAVS setup: Syncing global verification")
                     synced_count += 1
                     await self.cog.send_verify_log(
@@ -856,7 +885,8 @@ class SetupWizardView(ui.LayoutView):
                         member=member,
                         vrchat_id=vrchat_id,
                         operator=interaction.user,
-                        reason="O-SAVS setup: Syncing existing global verification"
+                        reason="O-SAVS setup: Syncing existing global verification",
+                        verified=verified
                     )
                     await asyncio.sleep(0.5)
                 except discord.Forbidden as e:
@@ -1055,7 +1085,7 @@ class Verification(commands.Cog):
         self._panel_view = ConfirmCheck(bot, self)
         self.bot.add_view(self._panel_view)
 
-    async def send_global_log(self, action: str, user: discord.User | discord.Member, vrchat_id: str, origin_guild: Optional[discord.Guild] = None, reason: Optional[str] = None):
+    async def send_global_log(self, action: str, user: discord.User | discord.Member, vrchat_id: str, origin_guild: Optional[discord.Guild] = None, reason: Optional[str] = None, verified: Optional[Moment] = None):
         if not GLOBAL_LOG_CHANNEL_ID or self.bot.get_guild(PRIMARY_SERVER) is None:
             return
 
@@ -1087,10 +1117,7 @@ class Verification(commands.Cog):
             fields.append(("Reason", reason))
 
         try:
-            await channel.send(
-                view=log_layout(f"🌐 Global Audit: {action}", discord.Color.purple(), fields),
-                allowed_mentions=discord.AllowedMentions.none()
-            )
+            await send_log(channel, f"🌐 Global Audit: {action}", discord.Color.purple(), fields, verified)
         except (discord.Forbidden, discord.HTTPException) as e:
             logging.error(f"[Global Log Error] {e}")
 
@@ -1198,7 +1225,7 @@ class Verification(commands.Cog):
 
         logging.info(f"[Panel Refresh Log] Complete! Updated {updated_count} panel(s). Errors: {error_count}")
 
-    async def send_verify_log(self, guild: discord.Guild, action: str, member: discord.Member, vrchat_id: str, operator: Optional[discord.User | discord.Member] = None, reason: Optional[str] = None):
+    async def send_verify_log(self, guild: discord.Guild, action: str, member: discord.Member, vrchat_id: str, operator: Optional[discord.User | discord.Member] = None, reason: Optional[str] = None, verified: Optional[Moment] = None):
         settings = await get_server_settings(guild.id)
         log_channel_id = settings.get("verification_logs") or settings.get("log_channel")
         if not log_channel_id:
@@ -1227,10 +1254,7 @@ class Verification(commands.Cog):
         max_retries = 3
         for attempt in range(max_retries):
             try:
-                await log_channel.send(
-                    view=log_layout(f"🛡️ {action}", log_colour, fields),
-                    allowed_mentions=discord.AllowedMentions.none()
-                )
+                await send_log(log_channel, f"🛡️ {action}", log_colour, fields, verified)
                 await asyncio.sleep(0.5)
                 break
             except discord.Forbidden as e:
@@ -1447,6 +1471,7 @@ class Verification(commands.Cog):
         if not role or role in member.roles:
             return
 
+        verified = current_moment()
         try:
             await member.add_roles(role, reason="O-SAVS Auto-Role: Existing global verification")
         except (discord.Forbidden, discord.HTTPException) as e:
@@ -1460,7 +1485,8 @@ class Verification(commands.Cog):
                 member=member,
                 vrchat_id=vrchat_id,
                 operator=self.bot.user,
-                reason="Auto-assigned role on server join (Global Verification)"
+                reason="Auto-assigned role on server join (Global Verification)",
+                verified=verified
             )
         except Exception as e:
             logging.error(f"[Member Join Log Error - {member.guild.id}] {e}")
@@ -1490,6 +1516,7 @@ class Verification(commands.Cog):
             if not verified_role or verified_role in after.roles:
                 return
 
+            verified = current_moment()
             try:
                 await after.add_roles(verified_role, reason="O-SAVS Auto-Role: Required role acquired")
 
@@ -1499,7 +1526,8 @@ class Verification(commands.Cog):
                     member=after,
                     vrchat_id=vrchat_id,
                     operator=self.bot.user,
-                    reason="Acquired Required Role (Global Verification)"
+                    reason="Acquired Required Role (Global Verification)",
+                    verified=verified
                 )
             except (discord.Forbidden, discord.HTTPException) as e:
                 logging.error(f"[Member Update Log Error - {after.guild.id}] {e}")
@@ -1539,6 +1567,7 @@ class Verification(commands.Cog):
                         continue
 
                     try:
+                        verified = current_moment()
                         await member.add_roles(role, reason="O-SAVS Startup Sync: Granting role to verified user")
                         synced_count += 1
                         
@@ -1548,7 +1577,8 @@ class Verification(commands.Cog):
                             member=member,
                             vrchat_id=verified_map[member.id],
                             operator=self.bot.user,
-                            reason="O-SAVS Startup Sync"
+                            reason="O-SAVS Startup Sync",
+                            verified=verified
                         )
                         
                         await asyncio.sleep(0.5)
