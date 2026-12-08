@@ -1,9 +1,9 @@
 import asyncio, importlib, logging, discord, os, json, secrets
 
 from typing import Optional
-from discord import Embed
 from discord.ext import commands
 
+from cogs.verification import send_log
 import data.languages as data_languages
 import data.vrchat as data_vrchat
 from data.database import (
@@ -30,7 +30,6 @@ from data.database import (
     get_maintenance_mode,
     set_maintenance_mode,
 )
-
 from data.sanitize import escape_link_text, looks_like_discord_id, parse_vrchat_id
 from settings import EVIDENCE_FORUM_CHANNEL_ID
 
@@ -245,7 +244,7 @@ async def enforce_server_bans(bot: commands.Bot) -> int:
                 logging.error(f"[AdminCore] Failed to leave banned server {guild.id}: {e}")
     return count
 
-async def send_verify_log(bot, guild, action, member, vrchat_id, operator_id, operator_name, reason=None):
+async def send_verify_log(bot, guild, action, member, vrchat_id, operator_id, operator_name, reason=None, verified=None):
     settings = await get_server_settings(guild.id)
     log_channel_id = settings.get("verification_logs")
     if not log_channel_id:
@@ -258,22 +257,17 @@ async def send_verify_log(bot, guild, action, member, vrchat_id, operator_id, op
     vrc_user = await data_vrchat.get_vrchat_user(vrchat_id)
     username = vrc_user.get("username", "Unknown User") if vrc_user else "Unknown User"
 
-    embed = Embed(title=f"🛡️ {action}", color=discord.Color.red(), timestamp=discord.utils.utcnow())
+    fields = []
     if member:
-        embed.add_field(name="User", value=f"{member.mention} (`{member.id}`)", inline=False)
-    embed.add_field(
-        name="VRChat Account",
-        value=f"[{escape_link_text(username)}](https://vrchat.com/home/user/{vrchat_id}) (`{vrchat_id}`)",
-        inline=True,
-    )
+        fields.append(("User", f"{member.mention} (`{member.id}`)"))
+    fields.append(("VRChat Account", f"[{escape_link_text(username)}](https://vrchat.com/home/user/{vrchat_id}) (`{vrchat_id}`)"))
     operator_display = f"<@{operator_id}> (`{operator_id}`)" if operator_id else f"{operator_name} (dashboard)"
-    embed.add_field(name="Operator", value=operator_display, inline=True)
-
+    fields.append(("Operator", operator_display))
     if reason:
-        embed.add_field(name="Reason", value=reason, inline=False)
+        fields.append(("Reason", reason))
 
     try:
-        await channel.send(embed=embed)
+        await send_log(channel, f"🛡️ {action}", discord.Color.red(), fields, verified)
     except (discord.Forbidden, discord.HTTPException) as e:
         logging.error(f"[AdminCore] Failed to send log in {guild.name} ({guild.id}): {e}")
 
@@ -281,6 +275,11 @@ async def perform_link(bot, operator_id, operator_name, target_user_id: int, vrc
     vrchat_id = parse_vrchat_id(vrchat_id)
     if not vrchat_id:
         return {"success": False, "error": "That isn't a valid VRChat user ID. It should look like `usr_` followed by a UUID."}
+
+    if await is_banned(target_user_id):
+        return {"success": False, "error": f"Discord user `{target_user_id}` is globally banned. Unban them first."}
+    if await is_banned(vrchat_id):
+        return {"success": False, "error": f"VRChat account `{vrchat_id}` is globally banned. Unban it first."}
 
     vrc_user = await data_vrchat.get_vrchat_user(vrchat_id)
     if not vrc_user:
@@ -300,6 +299,9 @@ async def perform_link(bot, operator_id, operator_name, target_user_id: int, vrc
             "error": f"VRChat account `{vrchat_id}` is already linked to a different Discord user (`{other}`). Unlink it first.",
         }
 
+    from cogs.verification import current_moment
+    verified = current_moment()
+
     added_count = 0
     already_had_count = 0
     error_summary = []
@@ -314,9 +316,14 @@ async def perform_link(bot, operator_id, operator_name, target_user_id: int, vrc
         if not role_id:
             continue
 
+        required_role_id = settings.get("required_role")
+        req_role = guild.get_role(required_role_id) if required_role_id else None
+
         role = guild.get_role(role_id)
         if role:
-            if role not in member.roles:
+            if role in member.roles:
+                already_had_count += 1
+            elif not req_role or req_role in member.roles:
                 try:
                     await member.add_roles(
                         role, reason=f"Global Admin Link by {operator_name}" + (f": {reason}" if reason else "")
@@ -326,10 +333,8 @@ async def perform_link(bot, operator_id, operator_name, target_user_id: int, vrc
                     error_summary.append(f"• **{guild.name}:** Missing permissions to add role")
                 except discord.HTTPException as e:
                     error_summary.append(f"• **{guild.name}:** API error (`{e.status}`): `{e.text}`")
-            else:
-                already_had_count += 1
 
-        await send_verify_log(bot, guild, "Admin Global Link", member, vrchat_id, operator_id, operator_name, reason)
+        await send_verify_log(bot, guild, "Admin Global Link", member, vrchat_id, operator_id, operator_name, reason, verified)
         await asyncio.sleep(0.5)
 
     return {
