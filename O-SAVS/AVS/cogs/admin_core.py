@@ -31,7 +31,7 @@ from data.database import (
     set_maintenance_mode,
 )
 from data.sanitize import escape_link_text, looks_like_discord_id, parse_vrchat_id
-from settings import EVIDENCE_FORUM_CHANNEL_ID
+from settings import EVIDENCE_FORUM_CHANNEL_ID, PRIMARY_SERVER
 
 VERIFICATION_EXTENSION = "cogs.verification"
 ADMIN_USERS = os.path.join(os.path.dirname(__file__), "..", "utils", "administrator_user_ids.json")
@@ -105,6 +105,7 @@ async def get_bot_servers(bot: commands.Bot) -> list[dict]:
                 "id": guild.id,
                 "name": guild.name,
                 "member_count": guild.member_count,
+                "is_primary": guild.id == PRIMARY_SERVER,
                 "bot_name": guild.me.display_name if guild.me else bot.user.name,
                 "av_start_code": settings.get("av_start_code"),
                 "language": settings.get("language"),
@@ -171,6 +172,8 @@ async def generate_and_send_invite(bot: commands.Bot, guild_id: int, admin_disco
     return {"success": True, "message": f"Invite to {guild.name} sent to your Discord DMs!"}
 
 async def perform_leave_server(bot: commands.Bot, guild_id: int) -> dict:
+    if guild_id == PRIMARY_SERVER:
+        return {"success": False, "error": "The primary server can't be left or banned."}
     guild = bot.get_guild(guild_id)
     if not guild:
         return {"success": False, "error": f"Bot is not in a server with ID `{guild_id}`."}
@@ -186,6 +189,8 @@ async def perform_leave_server(bot: commands.Bot, guild_id: int) -> dict:
 async def perform_ban_server(
     bot: commands.Bot, operator_id, server_id: int, reason: str, operator_name=None
 ) -> dict:
+    if server_id == PRIMARY_SERVER:
+        return {"success": False, "error": "The primary server can't be left or banned."}
     if await is_server_banned(server_id):
         return {"success": False, "error": f"Server `{server_id}` is already banned."}
 
