@@ -8,6 +8,7 @@ from discord.ext import commands
 from cogs import admin_core
 from cogs import admin_app_db as db
 from cogs import admin_update
+from settings import PRIMARY_SERVER, LOG_VIEWERS
 
 TOKEN_TTL_DAYS = 7
 
@@ -30,6 +31,9 @@ _sessions: dict[str, dict] = {}
 _login_attempts: dict[str, dict] = {}
 _update_tickets: dict[str, dict] = {}
 
+
+def _can_view_logs(session) -> bool:
+    return str(session.get("username", "")).lower() in LOG_VIEWERS
 
 def _bad_request(message: str) -> web.HTTPBadRequest:
     return web.HTTPBadRequest(
@@ -300,7 +304,14 @@ class AdminAPI(commands.Cog):
         for k in keys:
             _clear_failed_logins(k)
         token = _new_token(account["username"], account["discord_id"], account["session_epoch"])
-        return web.json_response({"success": True, "token": token, "username": account["username"]})
+        return web.json_response(
+            {
+                "success": True,
+                "token": token,
+                "username": account["username"],
+                "can_view_logs": account["username"].lower() in LOG_VIEWERS,
+            }
+        )
 
     async def logout(self, request: web.Request):
         auth = request.headers.get("Authorization", "")
@@ -367,6 +378,9 @@ class AdminAPI(commands.Cog):
         reason = _text_field(body, "reason", "A reason")
         auth_code = str(body.get("auth_code", ""))
 
+        if guild_id == PRIMARY_SERVER:
+            return web.json_response({"success": False, "error": "The primary server can't be left or banned."}, status=403)
+
         denied = await self._auth_code_gate(request, session, auth_code, "leave_server", str(guild_id), reason)
         if denied:
             return denied
@@ -380,6 +394,9 @@ class AdminAPI(commands.Cog):
         body = await _read_json(request)
         server_id = _to_id(body.get("server_id"), "Invalid server ID format.")
         reason = _text_field(body, "reason", "A reason")
+
+        if server_id == PRIMARY_SERVER:
+            return web.json_response({"success": False, "error": "The primary server can't be left or banned."}, status=403)
 
         denied = await self._auth_code_gate(
             request, session, str(body.get("auth_code", "")), "ban_server", str(server_id), reason
@@ -412,8 +429,14 @@ class AdminAPI(commands.Cog):
         return web.json_response(result)
 
     async def maintenance_status(self, request: web.Request):
-        await self._require_auth(request)
-        return web.json_response({"success": True, "maintenance": await admin_core.get_maintenance_mode()})
+        session = await self._require_auth(request)
+        return web.json_response(
+            {
+                "success": True,
+                "maintenance": await admin_core.get_maintenance_mode(),
+                "can_view_logs": _can_view_logs(session),
+            }
+        )
 
     async def maintenance_set(self, request: web.Request):
         session = await self._require_auth(request)
@@ -487,7 +510,9 @@ class AdminAPI(commands.Cog):
         return web.json_response(result)
 
     async def logs(self, request: web.Request):
-        await self._require_auth(request)
+        session = await self._require_auth(request)
+        if not _can_view_logs(session):
+            return web.json_response({"success": False, "error": "You don't have access to the logs."}, status=403)
         query = request.query.get("q", "")[:MAX_TARGET_LENGTH]
         rows = await db.search_logs(query)
         return web.json_response({"success": True, "logs": rows})
