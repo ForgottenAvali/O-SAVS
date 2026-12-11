@@ -1,6 +1,6 @@
 # O-SAVS Privacy Policy
 
-*Last Updated: November 21, 2026*
+*Last Updated: December 10, 2026*
 
 O-SAVS ("the bot") is committed to protecting user privacy and maintaining transparency regarding data collection, storage, and usage.
 
