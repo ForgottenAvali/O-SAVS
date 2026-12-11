@@ -65,7 +65,7 @@ O-SAVS (Open-Source Age Verification System) is a global Discord age-verificatio
 - **Auto-Syncing.** Verified roles are assigned automatically to members who join, to members already in the global database when a server is set up, and to verified members when the bot starts. Globally banned users are skipped.
 - **Panel Updates.** On startup and after every maintenance exit, verification panels are checked and refreshed automatically if their layout has changed.
 - **Maintenance Mode.** Pauses new verifications without taking the bot offline. See [Maintenance Mode](#maintenance-mode).
-- **Global Bans.** Discord and VRChat IDs can be banned globally, and entire servers can be banned. Banned servers are left immediately, and the bot leaves again if re-added. When an evidence forum is configured, each global user ban and server ban also opens an evidence thread, and unbanning posts a note in that same thread. Ban reasons are stored encrypted in the database (see [Database Architecture](#database-architecture)).
+- **Global Bans.** Discord and VRChat IDs can be banned globally, and entire servers can be banned. Banned servers are left immediately, and the bot leaves again if re-added. The primary server can never be banned. When an evidence forum is configured, each global user ban and server ban also opens an evidence thread, and unbanning posts a note in that same thread. Ban reasons are stored encrypted in the database (see [Database Architecture](#database-architecture)).
 - **Auto-Cleanup.** Purges a server's configuration from the O-SAVS database upon bot removal. Discord roles, channels, and member verifications are left intact.
 - **Single-Instance Lock.** Prevents two copies of the bot from running on the same host at once.
 - **Admin Dashboard.** A standalone desktop application used by O-SAVS Administration to manage the bot. See [Admin Dashboard](#admin-dashboard).
@@ -103,9 +103,9 @@ O-SAVS Administration manages the bot through a standalone desktop application r
 
 - **Account Management.** Link and unlink Discord–VRChat accounts, and globally ban or unban Discord and VRChat IDs. A dedicated list view separates linked users from banned users.
 - **Server Management.** View every server the bot is in, ban or unban entire servers, and request temporary, single-use support invites for auditing purposes. Invites are sent to the administrator by direct message, so the dashboard account must be linked to a Discord ID.
-- **Server Removal.** Remove the bot from a server on demand. This action requires the administrator's personal authorization code and a stated reason.
+- **Server Removal.** Remove the bot from a server on demand. This action requires the administrator's personal authorization code and a stated reason. The Leave Server button is greyed out for the primary server, which is labelled "(Primary)" in the list, and the bot refuses to leave or ban it from any entry point (the dashboard or the `/admin` commands).
 - **Maintenance Control.** Enter or exit [Maintenance Mode](#maintenance-mode) from the sidebar. This action requires the administrator's personal authorization code.
-- **Audit Logging.** Every administrative action taken through the dashboard is recorded and searchable. Reasons in the log are stored encrypted. Successful logins and logouts are not logged; failed login attempts are.
+- **Audit Logging.** Every administrative action taken through the dashboard is recorded and searchable. Reasons in the log are stored encrypted. Successful logins and logouts are not logged; failed login attempts are. Only accounts listed in `LOG_VIEWERS` in `settings.py` can view the logs: the Logs tab is hidden for everyone else, and the API refuses to return logs to any other account.
 - **Restricted Access.** Access is limited to authorized administrators through a credentialed login. Accounts linked to a Discord ID are cross-checked against the admin allow-list (`utils/administrator_user_ids.json`). Failed login attempts are rate-limited (5 attempts, then a 15-minute lockout), as are failed authorization codes.
 - **Session Security.** Sessions use bearer tokens that expire after 7 days. Logging out, or resetting an account's password or authorization code, or disabling the account, ends its sessions. Saved sessions are stored in the operating system's secure credential store.
 - **Updates.** The application checks for new releases and displays release notes for each version.
@@ -164,8 +164,8 @@ Commands are registered under `/admin` in the server set as `PRIMARY_SERVER`, an
 - `/admin bancheck <target>` checks whether a Discord ID or VRChat ID is banned.
 - `/admin servers` lists the servers the bot is in.
 - `/admin invite <server_id>` sends you a one-hour, single-use invite to a server by direct message.
-- `/admin leave <server_id> <reason>` removes the bot from a server.
-- `/admin serverban <server_id> <reason>` bans a server and leaves it.
+- `/admin leave <server_id> <reason>` removes the bot from a server. Refused for the primary server.
+- `/admin serverban <server_id> <reason>` bans a server and leaves it. Refused for the primary server.
 - `/admin serverunban <server_id> <reason>` unbans a server.
 - `/admin maintenance <on|off>` enables or disables [Maintenance Mode](#maintenance-mode).
 
@@ -203,7 +203,7 @@ Ban reasons in `banned_users`, `banned_servers` and `action_log` are encrypted b
 ### Prerequisites & Permissions
 
 - **Python** 3.10 or higher.
-- **Discord Application** with a bot token and the **Server Members Intent** (`GatewayIntent.members`) enabled in the [Discord Developer Portal](https://discord.com/developers/applications).
+- **Discord Application** with a bot token and the **Server Members Intent** enabled in the [Discord Developer Portal](https://discord.com/developers/applications).
 - **Bot Permissions** in each server the bot is added to:
   - **Manage Roles** (`manage_roles`): Required to assign and remove verified roles across members.
   - **Manage Channels** (`manage_channels`): Required during `/setup` to create and configure the `#verification-logs` channel with strict overrides.
@@ -248,7 +248,8 @@ Admin Dashboard only:
 
 ### 3. Configure `settings.py`
 
-- `PRIMARY_SERVER`: ID of your main server. The `/admin` commands are registered here, and it is excluded from the public server count.
+- `PRIMARY_SERVER`: ID of your main server. The `/admin` commands are registered here, it is excluded from the public server count, and the bot can never leave or ban it.
+- `LOG_VIEWERS`: Dashboard usernames allowed to view the audit logs, in lowercase (matching ignores the capitalisation of the account's username). Only needed when the Admin Dashboard API is installed. Accounts not listed here don't see the Logs tab and are refused by the API.
 - `GLOBAL_LOG_CHANNEL_ID`: ID of the channel in the primary server where global verification events are logged.
 - `EVIDENCE_FORUM_CHANNEL_ID`: ID of a forum channel where an evidence thread is created for each global user ban and server ban. Leave unset to disable evidence threads.
 - `BOT_ID`: The bot's own user ID. It is excluded from the verified-user count.
@@ -287,7 +288,7 @@ O-SAVS/
   AVS/
     run.bat                 Windows launcher: installs requirements, starts bot.py
     bot.py                  Entry point, status loop, startup
-    settings.py             Server and channel IDs
+    settings.py             Server and channel IDs, dashboard log access
     cogs/
       verification.py       Verification flow, panels, /setup wizard
       admin_core.py         Shared admin logic (required by both admin options)
