@@ -1,6 +1,6 @@
 # O-SAVS Terms of Service
 
-*Last Updated: November 22, 2026*
+*Last Updated: December 11, 2026*
 
 By inviting, configuring, or using O-SAVS ("the bot") in your Discord server, or by verifying through the bot as an end-user, you agree to the following terms:
 
@@ -32,6 +32,9 @@ By using the bot or having it in your server, you acknowledge that message conte
 
 ### 3.4 Appeals
 Users and servers who believe a global ban was issued in error may file an appeal by joining the [Noodle's Nexus](https://discord.gg/PeXzxBeUcB) support server. Decisions made by O-SAVS Administration regarding global bans are final.
+
+### 3.5 Ban Information Requests
+Group owners or their representatives who wish to request information about a specific user's or server's global ban may do so through the [Noodle's Nexus](https://discord.gg/PeXzxBeUcB) support server by providing a valid reason for the request. If the request is approved, O-SAVS Administration will show the evidence it relied on for that ban. Information about other people that is not relevant to the ban may be removed.
 
 ## 4. Service Availability & Modification
 O-SAVS is provided on an **"AS IS"** and **"AS AVAILABLE"** basis without warranties of any kind. The developer and/or administrators reserve the right to modify, suspend, or terminate bot operations, or revoke access to specific users/servers violating these terms, at any time without prior notice.
