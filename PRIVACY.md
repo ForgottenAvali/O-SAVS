@@ -2,7 +2,7 @@
 
 *Last Updated: November 21, 2026*
 
-O-SAVS ("the Bot") is committed to protecting user privacy and maintaining transparency regarding data collection, storage, and usage.
+O-SAVS ("the bot") is committed to protecting user privacy and maintaining transparency regarding data collection, storage, and usage.
 
 ## 1. Information We Collect
 To provide global age-verification functionality, O-SAVS stores the following minimal data in its database:
@@ -10,7 +10,7 @@ To provide global age-verification functionality, O-SAVS stores the following mi
 - **VRChat User ID:** Stored as text to map verified status between Discord and VRChat accounts.
 - **Server Settings:** Guild IDs, role IDs, channel IDs (verification panel and logs), required pre-role IDs, default server language preferences, and custom verification prefix codes configured by server administrators.
 - **Global User Sanction Records:** Discord User IDs or VRChat User IDs, internal reason codes, timestamps, and moderator IDs for globally banned accounts to enforce system-wide exclusions. Reasons are stored encrypted.
-- **Global Server Sanction Records:** Server IDs, internal reason codes, timestamps, and moderator IDs for globally banned servers, used to ensure the Bot leaves and does not rejoin those servers. Reasons are stored encrypted.
+- **Global Server Sanction Records:** Server IDs, internal reason codes, timestamps, and moderator IDs for globally banned servers, used to ensure the bot leaves and does not rejoin those servers. Reasons are stored encrypted.
 - **Admin Action Logs:** Timestamps, the acting administrator's dashboard username, the action taken, the target Discord/VRChat ID or server ID, any reason provided (stored encrypted), and a summary of the action's result (which may include details such as a server name or VRChat username), recorded for every action performed through the Admin Dashboard. Successful dashboard logins and logouts are not logged; failed login attempts are, to detect and limit abuse.
 
 ### Information Viewed by O-SAVS Administration
