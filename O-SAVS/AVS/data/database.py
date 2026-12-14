@@ -166,6 +166,12 @@ async def init_db():
         if "evidence_thread_id" not in server_ban_columns:
             await conn.execute("ALTER TABLE banned_servers ADD COLUMN evidence_thread_id TEXT")
 
+        async with conn.execute("PRAGMA table_info(server_settings)") as cursor:
+            setting_columns = {row[1] for row in await cursor.fetchall()}
+        for column in ("global_bans", "global_sync"):
+            if column not in setting_columns:
+                await conn.execute(f"ALTER TABLE server_settings ADD COLUMN {column} INTEGER NOT NULL DEFAULT 1")
+
         async with conn.execute("SELECT value FROM bot_state WHERE key = 'ban_groups_backfilled'") as cursor:
             backfilled = await cursor.fetchone()
         if not backfilled:
@@ -211,7 +217,9 @@ async def _load_server_settings(guild_id: int | str) -> dict:
                     "verification_logs": safe_int(data["verification_logs"]),
                     "av_start_code": data["av_start_code"] or "AVS-",
                     "required_role": safe_int(data["required_role"]),
-                    "language": data.get("language") or "en"
+                    "language": data.get("language") or "en",
+                    "global_bans": bool(data.get("global_bans", 1)),
+                    "global_sync": bool(data.get("global_sync", 1))
                 }
             return {
                 "server_id": safe_int(guild_id),
@@ -220,7 +228,9 @@ async def _load_server_settings(guild_id: int | str) -> dict:
                 "verification_logs": None,
                 "av_start_code": "AVS-",
                 "required_role": None,
-                "language": "en"
+                "language": "en",
+                "global_bans": True,
+                "global_sync": True
             }
 
 async def save_server_settings(
@@ -230,7 +240,9 @@ async def save_server_settings(
     verification_logs: int | str, 
     av_start_code: str,
     required_role: Optional[int | str] = None,
-    language: str = "en"
+    language: str = "en",
+    global_bans: bool = True,
+    global_sync: bool = True
 ):
     formatted_prefix = av_start_code.strip() if av_start_code else "AVS-"
     if formatted_prefix and not formatted_prefix.endswith("-"):
@@ -251,8 +263,10 @@ async def save_server_settings(
                 verification_logs, 
                 av_start_code,
                 required_role,
-                language
-            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                language,
+                global_bans,
+                global_sync
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """, (
             str(clean_guild_id) if clean_guild_id is not None else str(guild_id), 
             str(clean_verified_role) if clean_verified_role is not None else str(verified_role), 
@@ -260,7 +274,9 @@ async def save_server_settings(
             str(clean_verification_logs) if clean_verification_logs is not None else str(verification_logs), 
             formatted_prefix,
             str(clean_required_role) if clean_required_role is not None else None,
-            language or "en"
+            language or "en",
+            int(global_bans),
+            int(global_sync)
         ))
         await conn.commit()
     _settings_cache.pop(str(guild_id), None)
@@ -422,6 +438,11 @@ async def is_banned(target_id: int | str) -> bool:
         ) as cursor:
             row = await cursor.fetchone()
             return row is not None
+
+async def is_pair_banned(discord_id: int | str, vrchat_id: Optional[str]) -> bool:
+    if await is_banned(discord_id):
+        return True
+    return bool(vrchat_id) and await is_banned(vrchat_id)
 
 async def get_banned_user(target_id: int | str) -> Optional[dict]:
     async with aiosqlite.connect(DB_PATH) as conn:

@@ -2459,6 +2459,710 @@ _MESSAGES = {
     },
 }
 
+_GLOBAL_KEYS = ("name_global_bans", "name_global_sync", "verified_existing")
+
+_GLOBAL_TEXT = {
+    "en": ("Global Ban List", "Global Verification Sync", "✅ **Verification complete!**\nYou were already verified with O-SAVS, so you now have the role in **{guild}**."),
+    "de": ("Globale Sperrliste", "Globale Verifizierungs-Synchronisierung", "✅ **Verifizierung abgeschlossen!**\nDu warst bereits bei O-SAVS verifiziert und hast nun die Rolle auf **{guild}**."),
+    "es": ("Lista de bloqueo global", "Sincronización global de verificación", "✅ **¡Verificación completada!**\nYa estabas verificado en O-SAVS, así que ahora tienes el rol en **{guild}**."),
+    "es-419": ("Lista de bloqueo global", "Sincronización global de verificación", "✅ **¡Verificación completada!**\nYa estabas verificado en O-SAVS, así que ahora tienes el rol en **{guild}**."),
+    "it": ("Lista ban globale", "Sincronizzazione globale delle verifiche", "✅ **Verifica completata!**\nEri già verificato su O-SAVS, quindi ora hai il ruolo in **{guild}**."),
+    "hu": ("Globális tiltólista", "Globális hitelesítés-szinkron", "✅ **Hitelesítés befejezve!**\nMár hitelesítve voltál az O-SAVS-ben, így megkaptad a rangot a(z) **{guild}** szerveren."),
+    "nl": ("Globale banlijst", "Globale verificatiesynchronisatie", "✅ **Verificatie voltooid!**\nJe was al geverifieerd bij O-SAVS en hebt nu de rol op **{guild}**."),
+    "pl": ("Globalna lista banów", "Globalna synchronizacja weryfikacji", "✅ **Weryfikacja zakończona!**\nMasz już weryfikację w O-SAVS, więc otrzymujesz rolę na serwerze **{guild}**."),
+    "pt-BR": ("Lista global de banimentos", "Sincronização global de verificação", "✅ **Verificação concluída!**\nVocê já era verificado no O-SAVS e agora tem o cargo em **{guild}**."),
+    "ro": ("Lista globală de interdicții", "Sincronizare globală a verificării", "✅ **Verificare finalizată!**\nErai deja verificat în O-SAVS, așa că acum ai rolul pe **{guild}**."),
+    "sv": ("Global bannlista", "Global verifieringssynk", "✅ **Verifieringen är klar!**\nDu var redan verifierad hos O-SAVS och har nu rollen på **{guild}**."),
+    "vi": ("Danh sách cấm toàn cầu", "Đồng bộ xác minh toàn cầu", "✅ **Xác minh hoàn tất!**\nBạn đã được xác minh với O-SAVS từ trước, nên giờ bạn có vai trò trong **{guild}**."),
+    "tr": ("Küresel Yasak Listesi", "Küresel Doğrulama Eşitlemesi", "✅ **Doğrulama tamamlandı!**\nO-SAVS'ta zaten doğrulanmıştın, artık **{guild}** sunucusunda rolün var."),
+    "cs": ("Globální seznam banů", "Globální synchronizace ověření", "✅ **Ověření dokončeno!**\nV O-SAVS už jsi ověřený, takže teď máš roli na serveru **{guild}**."),
+    "ru": ("Глобальный список банов", "Глобальная синхронизация верификации", "✅ **Верификация завершена!**\nВы уже были верифицированы в O-SAVS и теперь получили роль на сервере **{guild}**."),
+    "uk": ("Глобальний список банів", "Глобальна синхронізація верифікації", "✅ **Верифікацію завершено!**\nВи вже були верифіковані в O-SAVS і тепер маєте роль на сервері **{guild}**."),
+    "th": ("รายชื่อแบนสากล", "ซิงค์การยืนยันสากล", "✅ **ยืนยันเสร็จสมบูรณ์!**\nคุณเคยยืนยันกับ O-SAVS แล้ว ตอนนี้จึงได้รับบทบาทใน **{guild}**"),
+    "zh-CN": ("全局封禁名单", "全局验证同步", "✅ **验证完成！**\n你此前已通过 O-SAVS 验证，现已在 **{guild}** 获得身份组。"),
+    "zh-TW": ("全域封鎖名單", "全域驗證同步", "✅ **驗證完成！**\n你先前已通過 O-SAVS 驗證，現已在 **{guild}** 獲得身分組。"),
+    "ja": ("グローバルBANリスト", "グローバル認証同期", "✅ **認証が完了しました！**\nO-SAVS で認証済みのため、**{guild}** のロールが付与されました。"),
+    "ko": ("전체 차단 목록", "전체 인증 동기화", "✅ **인증이 완료되었습니다!**\n이미 O-SAVS 인증을 받았으므로 **{guild}**의 역할이 지급되었습니다."),
+    "fr": ("Liste de bannissement globale", "Synchronisation globale des vérifications", "✅ **Vérification terminée !**\nVous étiez déjà vérifié sur O-SAVS, vous avez donc maintenant le rôle sur **{guild}**."),
+    "ar": ("قائمة الحظر العامة", "مزامنة التحقق العامة", "✅ **اكتمل التحقق!**\nلقد تم التحقق منك مسبقاً في O-SAVS، ولديك الآن الدور في **{guild}**."),
+    "id": ("Daftar Ban Global", "Sinkronisasi Verifikasi Global", "✅ **Verifikasi selesai!**\nAnda sudah terverifikasi di O-SAVS, jadi sekarang Anda memiliki peran di **{guild}**."),
+    "pt-PT": ("Lista global de banimentos", "Sincronização global de verificação", "✅ **Verificação concluída!**\nJá estava verificado no O-SAVS e tem agora o cargo em **{guild}**."),
+    "fil": ("Global na Listahan ng Ban", "Global na Pag-sync ng Verification", "✅ **Kumpleto na ang verification!**\nVerified ka na sa O-SAVS, kaya mayroon ka na ng role sa **{guild}**."),
+    "he": ("רשימת חסימות גלובלית", "סנכרון אימות גלובלי", "✅ **האימות הושלם!**\nכבר אומתת ב-O-SAVS, ולכן יש לך כעת את התפקיד ב-**{guild}**."),
+    "fi": ("Maailmanlaajuinen porttikieltolista", "Maailmanlaajuinen verifiointisynkronointi", "✅ **Vahvistus valmis!**\nOlit jo vahvistettu O-SAVSissa, joten sinulla on nyt rooli palvelimella **{guild}**."),
+    "ms": ("Senarai Sekatan Global", "Penyegerakan Pengesahan Global", "✅ **Pengesahan selesai!**\nAnda sudah disahkan dengan O-SAVS, jadi kini anda mempunyai peranan dalam **{guild}**."),
+    "sk": ("Globálny zoznam banov", "Globálna synchronizácia overenia", "✅ **Overenie dokončené!**\nV O-SAVS už si overený, takže teraz máš rolu na serveri **{guild}**."),
+    "hi": ("वैश्विक प्रतिबंध सूची", "वैश्विक सत्यापन सिंक", "✅ **सत्यापन पूर्ण!**\nआप O-SAVS पर पहले से सत्यापित थे, इसलिए अब आपके पास **{guild}** में भूमिका है।"),
+    "el": ("Καθολική λίστα αποκλεισμών", "Καθολικός συγχρονισμός επαλήθευσης", "✅ **Η επαλήθευση ολοκληρώθηκε!**\nΕίχατε ήδη επαληθευτεί στο O-SAVS, οπότε τώρα έχετε τον ρόλο στο **{guild}**."),
+    "da": ("Global banliste", "Global verifikationssynkronisering", "✅ **Verifikation fuldført!**\nDu var allerede verificeret hos O-SAVS og har nu rollen i **{guild}**."),
+    "nb": ("Global utestengelsesliste", "Global verifiseringssynk", "✅ **Verifisering fullført!**\nDu var allerede verifisert hos O-SAVS og har nå rollen på **{guild}**."),
+    "fa": ("فهرست مسدودی سراسری", "همگام‌سازی سراسری تأیید", "✅ **تأیید کامل شد!**\nشما قبلاً در O-SAVS تأیید شده بودید و اکنون نقش را در **{guild}** دارید."),
+    "sr": ("Глобална листа забрана", "Глобална синхронизација верификације", "✅ **Верификација завршена!**\nВећ сте верификовани на O-SAVS-у, па сада имате улогу у **{guild}**."),
+    "hr": ("Globalni popis zabrana", "Globalna sinkronizacija potvrda", "✅ **Potvrđivanje završeno!**\nVeć ste potvrđeni na O-SAVS-u pa sada imate ulogu na **{guild}**."),
+    "bn": ("বৈশ্বিক নিষেধাজ্ঞা তালিকা", "বৈশ্বিক যাচাইকরণ সিঙ্ক", "✅ **যাচাইকরণ সম্পূর্ণ!**\nআপনি আগেই O-SAVS-এ যাচাইকৃত, তাই এখন **{guild}**-এ আপনার রোল আছে।"),
+    "bg": ("Глобален списък със забрани", "Глобална синхронизация на потвържденията", "✅ **Потвърждението е завършено!**\nВече бяхте потвърдени в O-SAVS и сега имате ролята в **{guild}**."),
+    "ca": ("Llista global de bloqueigs", "Sincronització global de verificació", "✅ **Verificació completada!**\nJa estaves verificat a O-SAVS, així que ara tens el rol a **{guild}**."),
+}
+
+for _code, _row in _GLOBAL_TEXT.items():
+    _MESSAGES[_code].update(zip(_GLOBAL_KEYS, _row))
+
+_WHATS_THIS = {
+    "en": dict(
+        btn_whats_this="What's this?",
+        help_global_bans=(
+            "The global ban list is a shared list of Discord and VRChat accounts that O-SAVS Administrators have banned.\n\n"
+            "**On:** banned users can't verify in this server or get the verified role. Finishing setup also removes the role from banned users who already have it.\n\n"
+            "**Off:** banned users can verify here like anyone else, and your verification logs show a ⚠️ Caution notice for them."
+        ),
+        help_global_sync=(
+            "O-SAVS keeps a global database of verified users, so people only have to verify once.\n\n"
+            "**On:** already verified members get the role automatically, for example when you finish setup or when they join.\n\n"
+            "**Off:** they press the verify button in your server to get the role. They don't need a new code.\n\n"
+            "If you set a required pre-verification role, members need it first."
+        ),
+    ),
+    "de": dict(
+        btn_whats_this="Was ist das?",
+        help_global_bans=(
+            "Die globale Sperrliste ist eine gemeinsame Liste von Discord- und VRChat-Konten, die von O-SAVS-Administratoren gesperrt wurden.\n\n"
+            "**An:** Gesperrte Nutzer können sich auf diesem Server nicht verifizieren und erhalten die Verifiziert-Rolle nicht. Beim Abschließen der Einrichtung wird die Rolle außerdem gesperrten Nutzern entzogen, die sie bereits haben.\n\n"
+            "**Aus:** Gesperrte Nutzer können sich hier wie alle anderen verifizieren, und deine Verifizierungsprotokolle zeigen für sie einen ⚠️ Achtung-Hinweis an."
+        ),
+        help_global_sync=(
+            "O-SAVS führt eine globale Datenbank verifizierter Nutzer, damit man sich nur einmal verifizieren muss.\n\n"
+            "**An:** Bereits verifizierte Mitglieder erhalten die Rolle automatisch, zum Beispiel wenn du die Einrichtung abschließt oder wenn sie beitreten.\n\n"
+            "**Aus:** Sie klicken auf deinem Server auf den Verifizierungs-Button, um die Rolle zu erhalten. Einen neuen Code brauchen sie dafür nicht.\n\n"
+            "Wenn du eine erforderliche Vorverifizierungs-Rolle festgelegt hast, benötigen Mitglieder zuerst diese."
+        ),
+    ),
+    "es": dict(
+        btn_whats_this="¿Qué es esto?",
+        help_global_bans=(
+            "La lista de bloqueo global es una lista compartida de cuentas de Discord y VRChat que los administradores de O-SAVS han bloqueado.\n\n"
+            "**Activado:** los usuarios bloqueados no pueden verificarse en este servidor ni obtener el rol de verificado. Al terminar la configuración, también se quita el rol a los usuarios bloqueados que ya lo tengan.\n\n"
+            "**Desactivado:** los usuarios bloqueados pueden verificarse aquí como cualquier otro, y tus registros de verificación muestran un aviso de ⚠️ Precaución para ellos."
+        ),
+        help_global_sync=(
+            "O-SAVS mantiene una base de datos global de usuarios verificados, así que solo hace falta verificarse una vez.\n\n"
+            "**Activado:** los miembros ya verificados reciben el rol automáticamente, por ejemplo cuando terminas la configuración o cuando se unen.\n\n"
+            "**Desactivado:** pulsan el botón de verificar en tu servidor para obtener el rol. No necesitan un código nuevo.\n\n"
+            "Si configuras un rol previo de verificación obligatorio, los miembros lo necesitan primero."
+        ),
+    ),
+    "es-419": dict(
+        btn_whats_this="¿Qué es esto?",
+        help_global_bans=(
+            "La lista de bloqueo global es una lista compartida de cuentas de Discord y VRChat que los administradores de O-SAVS han bloqueado.\n\n"
+            "**Activado:** los usuarios bloqueados no pueden verificarse en este servidor ni obtener el rol de verificado. Al terminar la configuración, también se quita el rol a los usuarios bloqueados que ya lo tengan.\n\n"
+            "**Desactivado:** los usuarios bloqueados pueden verificarse aquí como cualquier otra persona, y tus registros de verificación les muestran un aviso de ⚠️ Precaución."
+        ),
+        help_global_sync=(
+            "O-SAVS mantiene una base de datos global de usuarios verificados, para que las personas solo tengan que verificarse una vez.\n\n"
+            "**Activado:** los miembros ya verificados reciben el rol automáticamente, por ejemplo cuando terminas la configuración o cuando se unen.\n\n"
+            "**Desactivado:** deben hacer clic en el botón de verificar en tu servidor para obtener el rol. No necesitan un código nuevo.\n\n"
+            "Si configuras un rol previo a la verificación como requisito, los miembros lo necesitan primero."
+        ),
+    ),
+    "it": dict(
+        btn_whats_this="Cos'è?",
+        help_global_bans=(
+            "La lista ban globale è un elenco condiviso di account Discord e VRChat che gli amministratori di O-SAVS hanno bannato.\n\n"
+            "**Attivo:** gli utenti bannati non possono verificarsi in questo server né ottenere il ruolo di verificato. Al termine della configurazione il ruolo viene rimosso anche agli utenti bannati che lo hanno già.\n\n"
+            "**Disattivo:** gli utenti bannati possono verificarsi qui come chiunque altro, e i tuoi log di verifica mostrano per loro un avviso ⚠️ Attenzione."
+        ),
+        help_global_sync=(
+            "O-SAVS mantiene un database globale degli utenti verificati, così basta verificarsi una sola volta.\n\n"
+            "**Attivo:** i membri già verificati ricevono il ruolo automaticamente, ad esempio quando termini la configurazione o quando entrano nel server.\n\n"
+            "**Disattivo:** premono il pulsante di verifica nel tuo server per ottenere il ruolo. Non serve un nuovo codice.\n\n"
+            "Se imposti un ruolo di pre-verifica obbligatorio, i membri devono averlo prima."
+        ),
+    ),
+    "hu": dict(
+        btn_whats_this="Mi ez?",
+        help_global_bans=(
+            "A globális tiltólista a Discord- és VRChat-fiókok közös listája, amelyeket az O-SAVS adminisztrátorai kitiltottak.\n\n"
+            "**Be:** a kitiltott felhasználók nem tudják magukat hitelesíteni ezen a szerveren, és nem kapják meg a hitelesített rangot. A beállítás befejezésekor azoktól a kitiltott felhasználóktól is elvesszük a rangot, akik már rendelkeznek vele.\n\n"
+            "**Ki:** a kitiltott felhasználók itt is hitelesíthetik magukat, mint bárki más, a hitelesítési naplóidban pedig ⚠️ Figyelem értesítés jelenik meg róluk."
+        ),
+        help_global_sync=(
+            "Az O-SAVS globális adatbázist vezet a hitelesített felhasználókról, így elég csak egyszer hitelesíteni magad.\n\n"
+            "**Be:** a már hitelesített tagok automatikusan megkapják a rangot, például amikor befejezed a beállítást, vagy amikor csatlakoznak.\n\n"
+            "**Ki:** a szerveredben a hitelesítés gombra kell kattintaniuk a rang megszerzéséhez. Új kódra nincs szükségük.\n\n"
+            "Ha beállítottál kötelező hitelesítés előtti rangot, a tagoknak először arra van szükségük."
+        ),
+    ),
+    "nl": dict(
+        btn_whats_this="Wat is dit?",
+        help_global_bans=(
+            "De globale banlijst is een gedeelde lijst van Discord- en VRChat-accounts die door O-SAVS-beheerders zijn verbannen.\n\n"
+            "**Aan:** verbannen gebruikers kunnen zich niet verifiëren op deze server en krijgen de geverifieerde rol niet. Bij het afronden van de installatie wordt de rol ook weggehaald bij verbannen gebruikers die hem al hebben.\n\n"
+            "**Uit:** verbannen gebruikers kunnen zich hier net als iedereen verifiëren, en in je verificatielogboeken zie je voor hen een ⚠️ Let op-melding."
+        ),
+        help_global_sync=(
+            "O-SAVS houdt een globale database van geverifieerde gebruikers bij, zodat mensen zich maar één keer hoeven te verifiëren.\n\n"
+            "**Aan:** al geverifieerde leden krijgen de rol automatisch, bijvoorbeeld wanneer je de installatie afrondt of wanneer ze lid worden.\n\n"
+            "**Uit:** ze drukken op de verificatieknop in je server om de rol te krijgen. Ze hebben geen nieuwe code nodig.\n\n"
+            "Als je een vereiste rol vóór verificatie hebt ingesteld, hebben leden die eerst nodig."
+        ),
+    ),
+    "pl": dict(
+        btn_whats_this="Co to jest?",
+        help_global_bans=(
+            "Globalna lista banów to wspólna lista kont Discord i VRChat, które zostały zbanowane przez administratorów O-SAVS.\n\n"
+            "**Włączone:** zbanowani użytkownicy nie mogą się zweryfikować na tym serwerze ani otrzymać roli zweryfikowanego. Zakończenie konfiguracji zabiera też tę rolę zbanowanym użytkownikom, którzy już ją mają.\n\n"
+            "**Wyłączone:** zbanowani użytkownicy mogą się tu zweryfikować jak każdy inny, a w twoich logach weryfikacji pojawia się dla nich powiadomienie ⚠️ Uwaga."
+        ),
+        help_global_sync=(
+            "O-SAVS prowadzi globalną bazę zweryfikowanych użytkowników, dzięki czemu wystarczy zweryfikować się tylko raz.\n\n"
+            "**Włączone:** zweryfikowani już członkowie dostają rolę automatycznie, na przykład po zakończeniu konfiguracji albo gdy dołączą do serwera.\n\n"
+            "**Wyłączone:** muszą kliknąć przycisk weryfikacji na twoim serwerze, aby otrzymać rolę. Nie potrzebują nowego kodu.\n\n"
+            "Jeśli ustawisz wymaganą rolę przed weryfikacją, członkowie muszą ją mieć w pierwszej kolejności."
+        ),
+    ),
+    "pt-BR": dict(
+        btn_whats_this="O que é isso?",
+        help_global_bans=(
+            "A lista global de banimentos é uma lista compartilhada de contas do Discord e do VRChat que os administradores do O-SAVS baniram.\n\n"
+            "**Ativado:** usuários banidos não podem se verificar neste servidor nem receber o cargo de verificado. Ao concluir a configuração, o cargo também é removido de usuários banidos que já o tenham.\n\n"
+            "**Desativado:** usuários banidos podem se verificar aqui como qualquer outra pessoa, e seus registros de verificação mostram um aviso de ⚠️ Cuidado para eles."
+        ),
+        help_global_sync=(
+            "O O-SAVS mantém um banco de dados global de usuários verificados, então as pessoas só precisam se verificar uma vez.\n\n"
+            "**Ativado:** membros já verificados recebem o cargo automaticamente, por exemplo quando você conclui a configuração ou quando eles entram.\n\n"
+            "**Desativado:** eles clicam no botão de verificação no seu servidor para receber o cargo. Não precisam de um novo código.\n\n"
+            "Se você definir um cargo obrigatório de pré-verificação, os membros precisam dele primeiro."
+        ),
+    ),
+    "ro": dict(
+        btn_whats_this="Ce este asta?",
+        help_global_bans=(
+            "Lista globală de interdicții este o listă comună de conturi Discord și VRChat cărora administratorii O-SAVS le-au interzis accesul.\n\n"
+            "**Activat:** utilizatorii cu interdicție nu se pot verifica pe acest server și nu primesc rolul de verificat. La finalizarea configurării, rolul este retras și utilizatorilor cu interdicție care îl au deja.\n\n"
+            "**Dezactivat:** utilizatorii cu interdicție se pot verifica aici ca oricine altcineva, iar jurnalele tale de verificare afișează pentru ei o notificare ⚠️ Atenție."
+        ),
+        help_global_sync=(
+            "O-SAVS păstrează o bază de date globală cu utilizatorii verificați, astfel încât oamenii trebuie să se verifice o singură dată.\n\n"
+            "**Activat:** membrii deja verificați primesc rolul automat, de exemplu când finalizezi configurarea sau când se alătură.\n\n"
+            "**Dezactivat:** ei apasă butonul de verificare de pe serverul tău ca să primească rolul. Nu au nevoie de un cod nou.\n\n"
+            "Dacă setezi un rol obligatoriu de preverificare, membrii au nevoie mai întâi de el."
+        ),
+    ),
+    "sv": dict(
+        btn_whats_this="Vad är det här?",
+        help_global_bans=(
+            "Den globala bannlistan är en gemensam lista över Discord- och VRChat-konton som O-SAVS-administratörer har bannlyst.\n\n"
+            "**På:** bannade användare kan inte verifiera sig på den här servern eller få den verifierade rollen. När du slutför konfigurationen tas rollen också bort från bannade användare som redan har den.\n\n"
+            "**Av:** bannade användare kan verifiera sig här som alla andra, och dina verifieringsloggar visar en ⚠️ Varning om dem."
+        ),
+        help_global_sync=(
+            "O-SAVS har en global databas över verifierade användare, så man behöver bara verifiera sig en gång.\n\n"
+            "**På:** redan verifierade medlemmar får rollen automatiskt, till exempel när du slutför konfigurationen eller när de ansluter.\n\n"
+            "**Av:** de trycker på verifieringsknappen på din server för att få rollen. De behöver ingen ny kod.\n\n"
+            "Om du har ställt in en obligatorisk roll före verifiering måste medlemmarna ha den först."
+        ),
+    ),
+    "vi": dict(
+        btn_whats_this="Đây là gì?",
+        help_global_bans=(
+            "Danh sách cấm toàn cầu là danh sách dùng chung gồm các tài khoản Discord và VRChat đã bị quản trị viên O-SAVS cấm.\n\n"
+            "**Bật:** người dùng bị cấm không thể xác minh trong máy chủ này và không nhận được vai trò đã xác minh. Khi hoàn tất thiết lập, vai trò cũng sẽ bị gỡ khỏi những người dùng bị cấm đang có vai trò đó.\n\n"
+            "**Tắt:** người dùng bị cấm có thể xác minh ở đây như bao người khác, và nhật ký xác minh của bạn sẽ hiện thông báo ⚠️ Cảnh báo cho họ."
+        ),
+        help_global_sync=(
+            "O-SAVS lưu một cơ sở dữ liệu toàn cầu về người dùng đã xác minh, nên mọi người chỉ cần xác minh một lần.\n\n"
+            "**Bật:** thành viên đã xác minh sẽ tự động nhận vai trò, ví dụ khi bạn hoàn tất thiết lập hoặc khi họ tham gia.\n\n"
+            "**Tắt:** họ nhấn nút xác minh trong máy chủ của bạn để nhận vai trò. Họ không cần mã mới.\n\n"
+            "Nếu bạn đặt vai trò tiền xác minh bắt buộc, thành viên cần có vai trò đó trước."
+        ),
+    ),
+    "tr": dict(
+        btn_whats_this="Bu nedir?",
+        help_global_bans=(
+            "Küresel yasak listesi, O-SAVS yöneticilerinin yasakladığı Discord ve VRChat hesaplarının ortak listesidir.\n\n"
+            "**Açık:** yasaklı kullanıcılar bu sunucuda doğrulanamaz ve doğrulanmış rolünü alamaz. Kurulumu bitirmek, rolü zaten olan yasaklı kullanıcılardan da rolü kaldırır.\n\n"
+            "**Kapalı:** yasaklı kullanıcılar burada herkes gibi doğrulanabilir ve doğrulama günlüklerinde onlar için ⚠️ Dikkat bildirimi görünür."
+        ),
+        help_global_sync=(
+            "O-SAVS, doğrulanmış kullanıcıların küresel bir veritabanını tutar; böylece kişilerin yalnızca bir kez doğrulanması yeterli olur.\n\n"
+            "**Açık:** zaten doğrulanmış üyeler, örneğin kurulumu bitirdiğinde ya da sunucuya katıldıklarında rolü otomatik olarak alır.\n\n"
+            "**Kapalı:** rolü almak için sunucunda doğrulama düğmesine basarlar. Yeni bir koda ihtiyaç duymazlar.\n\n"
+            "Zorunlu bir doğrulama öncesi rolü belirlediysen, üyelerin önce o role sahip olması gerekir."
+        ),
+    ),
+    "cs": dict(
+        btn_whats_this="Co to je?",
+        help_global_bans=(
+            "Globální seznam banů je sdílený seznam účtů Discord a VRChat, které správci O-SAVS zabanovali.\n\n"
+            "**Zapnuto:** zabanovaní uživatelé se na tomto serveru nemohou ověřit ani získat roli ověřeného. Dokončení nastavení také odebere roli zabanovaným uživatelům, kteří ji už mají.\n\n"
+            "**Vypnuto:** zabanovaní uživatelé se tu mohou ověřit jako kdokoli jiný a v tvých protokolech ověření se u nich zobrazí upozornění ⚠️ Pozor."
+        ),
+        help_global_sync=(
+            "O-SAVS vede globální databázi ověřených uživatelů, takže se lidé musí ověřit jen jednou.\n\n"
+            "**Zapnuto:** už ověření členové dostanou roli automaticky, například když dokončíš nastavení nebo když se připojí.\n\n"
+            "**Vypnuto:** pro získání role stisknou na tvém serveru tlačítko ověření. Nový kód nepotřebují.\n\n"
+            "Pokud nastavíš povinnou roli před ověřením, členové ji musí mít jako první."
+        ),
+    ),
+    "ru": dict(
+        btn_whats_this="Что это?",
+        help_global_bans=(
+            "Глобальный список банов — это общий список аккаунтов Discord и VRChat, забаненных администраторами O-SAVS.\n\n"
+            "**Включено:** забаненные пользователи не могут пройти верификацию на этом сервере и получить роль верифицированного. При завершении настройки роль также снимается у забаненных пользователей, у которых она уже есть.\n\n"
+            "**Выключено:** забаненные пользователи могут пройти верификацию здесь, как и все остальные, а в ваших журналах верификации для них будет показано уведомление ⚠️ Внимание."
+        ),
+        help_global_sync=(
+            "O-SAVS ведёт глобальную базу верифицированных пользователей, поэтому проходить верификацию нужно только один раз.\n\n"
+            "**Включено:** уже верифицированные участники получают роль автоматически, например при завершении настройки или при входе на сервер.\n\n"
+            "**Выключено:** чтобы получить роль, они нажимают кнопку верификации на вашем сервере. Новый код им не нужен.\n\n"
+            "Если вы задали обязательную роль для предварительной верификации, участникам сначала нужна она."
+        ),
+    ),
+    "uk": dict(
+        btn_whats_this="Що це?",
+        help_global_bans=(
+            "Глобальний список банів — це спільний список акаунтів Discord і VRChat, забанених адміністраторами O-SAVS.\n\n"
+            "**Увімкнено:** забанені користувачі не можуть пройти верифікацію на цьому сервері й отримати роль верифікованого. Під час завершення налаштування роль також знімається в забанених користувачів, які вже її мають.\n\n"
+            "**Вимкнено:** забанені користувачі можуть пройти верифікацію тут, як і всі інші, а у ваших журналах верифікації для них показується сповіщення ⚠️ Увага."
+        ),
+        help_global_sync=(
+            "O-SAVS веде глобальну базу верифікованих користувачів, тож проходити верифікацію потрібно лише один раз.\n\n"
+            "**Увімкнено:** уже верифіковані учасники отримують роль автоматично, наприклад під час завершення налаштування або коли приєднуються до сервера.\n\n"
+            "**Вимкнено:** щоб отримати роль, вони натискають кнопку верифікації на вашому сервері. Новий код їм не потрібен.\n\n"
+            "Якщо ви встановили обов'язкову роль для попередньої верифікації, учасникам спочатку потрібна вона."
+        ),
+    ),
+    "th": dict(
+        btn_whats_this="นี่คืออะไร?",
+        help_global_bans=(
+            "รายชื่อแบนสากลคือรายชื่อบัญชี Discord และ VRChat ที่ผู้ดูแล O-SAVS แบนไว้ และใช้ร่วมกัน\n\n"
+            "**เปิด:** ผู้ใช้ที่ถูกแบนจะยืนยันตัวตนในเซิร์ฟเวอร์นี้ไม่ได้และจะไม่ได้รับบทบาทที่ยืนยันแล้ว การตั้งค่าให้เสร็จสิ้นจะถอดบทบาทออกจากผู้ใช้ที่ถูกแบนซึ่งมีบทบาทนี้อยู่แล้วด้วย\n\n"
+            "**ปิด:** ผู้ใช้ที่ถูกแบนสามารถยืนยันที่นี่ได้เหมือนคนอื่น ๆ และบันทึกการยืนยันของคุณจะแสดงการแจ้งเตือน ⚠️ ข้อควรระวัง สำหรับผู้ใช้เหล่านั้น"
+        ),
+        help_global_sync=(
+            "O-SAVS เก็บฐานข้อมูลสากลของผู้ใช้ที่ยืนยันแล้ว ผู้ใช้จึงยืนยันเพียงครั้งเดียวก็พอ\n\n"
+            "**เปิด:** สมาชิกที่ยืนยันแล้วจะได้รับบทบาทโดยอัตโนมัติ เช่น เมื่อคุณตั้งค่าเสร็จหรือเมื่อพวกเขาเข้าร่วม\n\n"
+            "**ปิด:** สมาชิกต้องกดปุ่มยืนยันในเซิร์ฟเวอร์ของคุณเพื่อรับบทบาท โดยไม่ต้องใช้โค้ดใหม่\n\n"
+            "หากคุณกำหนดบทบาทก่อนยืนยันที่จำเป็น สมาชิกต้องมีบทบาทนั้นก่อน"
+        ),
+    ),
+    "zh-CN": dict(
+        btn_whats_this="这是什么？",
+        help_global_bans=(
+            "全局封禁名单是由 O-SAVS 管理员封禁的 Discord 和 VRChat 账号的共享名单。\n\n"
+            "**开启：**被封禁的用户无法在此服务器验证，也无法获得已验证身份组。完成设置时，还会从已拥有该身份组的被封禁用户身上移除它。\n\n"
+            "**关闭：**被封禁的用户可以像其他人一样在这里验证，你的验证日志会为他们显示 ⚠️ 注意 提示。"
+        ),
+        help_global_sync=(
+            "O-SAVS 维护着一个已验证用户的全局数据库，因此用户只需验证一次。\n\n"
+            "**开启：**已验证的成员会自动获得身份组，例如在你完成设置时或他们加入时。\n\n"
+            "**关闭：**他们需要在你的服务器中点击验证按钮来获得身份组，不需要新的验证码。\n\n"
+            "如果你设置了必需的验证前身份组，成员需要先拥有它。"
+        ),
+    ),
+    "zh-TW": dict(
+        btn_whats_this="這是什麼？",
+        help_global_bans=(
+            "全域封鎖名單是由 O-SAVS 管理員封鎖的 Discord 與 VRChat 帳號的共用名單。\n\n"
+            "**開啟：**被封鎖的使用者無法在此伺服器驗證，也無法取得已驗證身分組。完成設定時，也會從已擁有該身分組的被封鎖使用者身上移除。\n\n"
+            "**關閉：**被封鎖的使用者可以像其他人一樣在此驗證，你的驗證紀錄會為他們顯示 ⚠️ 注意 通知。"
+        ),
+        help_global_sync=(
+            "O-SAVS 維護著一個已驗證使用者的全域資料庫，因此使用者只需驗證一次。\n\n"
+            "**開啟：**已驗證的成員會自動取得身分組，例如在你完成設定時或他們加入時。\n\n"
+            "**關閉：**他們需要在你的伺服器中點擊驗證按鈕來取得身分組，不需要新的驗證碼。\n\n"
+            "如果你設定了必要的驗證前身分組，成員需要先擁有它。"
+        ),
+    ),
+    "ja": dict(
+        btn_whats_this="これは何？",
+        help_global_bans=(
+            "グローバルBANリストは、O-SAVS の管理者がBANした Discord と VRChat のアカウントの共有リストです。\n\n"
+            "**オン：**BANされたユーザーはこのサーバーで認証できず、認証済みロールも受け取れません。セットアップを完了すると、すでにロールを持っているBAN済みユーザーからもロールが削除されます。\n\n"
+            "**オフ：**BANされたユーザーも他のユーザーと同じようにここで認証でき、認証ログにはそのユーザーについて ⚠️ 注意 の通知が表示されます。"
+        ),
+        help_global_sync=(
+            "O-SAVS は認証済みユーザーのグローバルデータベースを保持しているため、認証は一度だけで済みます。\n\n"
+            "**オン：**認証済みのメンバーは、たとえばセットアップの完了時や参加時に、自動的にロールを受け取ります。\n\n"
+            "**オフ：**メンバーはサーバー内の認証ボタンを押してロールを受け取ります。新しいコードは必要ありません。\n\n"
+            "必須の事前認証ロールを設定している場合、メンバーは先にそのロールが必要です。"
+        ),
+    ),
+    "ko": dict(
+        btn_whats_this="이게 뭔가요?",
+        help_global_bans=(
+            "전체 차단 목록은 O-SAVS 관리자가 차단한 Discord 및 VRChat 계정의 공유 목록입니다.\n\n"
+            "**켜짐:** 차단된 사용자는 이 서버에서 인증할 수 없고 인증 완료 역할도 받을 수 없습니다. 설정을 완료하면 이미 역할을 가진 차단된 사용자에게서도 역할이 제거됩니다.\n\n"
+            "**꺼짐:** 차단된 사용자도 다른 사람처럼 이곳에서 인증할 수 있으며, 인증 로그에는 해당 사용자에 대한 ⚠️ 주의 알림이 표시됩니다."
+        ),
+        help_global_sync=(
+            "O-SAVS는 인증된 사용자의 전체 데이터베이스를 유지하므로 한 번만 인증하면 됩니다.\n\n"
+            "**켜짐:** 이미 인증된 멤버는 설정을 완료할 때나 서버에 참가할 때 등에 역할을 자동으로 받습니다.\n\n"
+            "**꺼짐:** 멤버가 서버에서 인증 버튼을 눌러 역할을 받아야 합니다. 새 코드는 필요하지 않습니다.\n\n"
+            "필수 사전 인증 역할을 설정했다면 멤버는 해당 역할이 먼저 있어야 합니다."
+        ),
+    ),
+    "fr": dict(
+        btn_whats_this="C'est quoi ?",
+        help_global_bans=(
+            "La liste de bannissement globale est une liste partagée de comptes Discord et VRChat que les administrateurs d'O-SAVS ont bannis.\n\n"
+            "**Activé :** les utilisateurs bannis ne peuvent pas se vérifier sur ce serveur ni obtenir le rôle de vérifié. La fin de la configuration retire aussi le rôle aux utilisateurs bannis qui l'ont déjà.\n\n"
+            "**Désactivé :** les utilisateurs bannis peuvent se vérifier ici comme n'importe qui, et vos journaux de vérification affichent pour eux un avis ⚠️ Attention."
+        ),
+        help_global_sync=(
+            "O-SAVS tient une base de données globale des utilisateurs vérifiés, afin que chacun n'ait à se vérifier qu'une seule fois.\n\n"
+            "**Activé :** les membres déjà vérifiés reçoivent le rôle automatiquement, par exemple lorsque vous terminez la configuration ou lorsqu'ils rejoignent le serveur.\n\n"
+            "**Désactivé :** ils appuient sur le bouton de vérification de votre serveur pour obtenir le rôle. Ils n'ont pas besoin d'un nouveau code.\n\n"
+            "Si vous avez défini un rôle de pré-vérification obligatoire, les membres doivent d'abord l'avoir."
+        ),
+    ),
+    "ar": dict(
+        btn_whats_this="ما هذا؟",
+        help_global_bans=(
+            "قائمة الحظر العامة هي قائمة مشتركة بحسابات Discord وVRChat التي حظرها مسؤولو O-SAVS.\n\n"
+            "**مفعّل:** لا يمكن للمستخدمين المحظورين التحقق في هذا الخادم ولا الحصول على دور التحقق. كما يؤدي إنهاء الإعداد إلى إزالة الدور من المستخدمين المحظورين الذين يملكونه بالفعل.\n\n"
+            "**معطّل:** يمكن للمستخدمين المحظورين التحقق هنا مثل أي شخص آخر، وتعرض سجلات التحقق لديك إشعار ⚠️ تنبيه بشأنهم."
+        ),
+        help_global_sync=(
+            "يحتفظ O-SAVS بقاعدة بيانات عامة للمستخدمين الذين تم التحقق منهم، لذلك يكفي أن يتحقق الأشخاص مرة واحدة فقط.\n\n"
+            "**مفعّل:** يحصل الأعضاء الذين تم التحقق منهم مسبقاً على الدور تلقائياً، مثلاً عند إنهاء الإعداد أو عند انضمامهم.\n\n"
+            "**معطّل:** يضغطون على زر التحقق في خادمك للحصول على الدور. ولا يحتاجون إلى رمز جديد.\n\n"
+            "إذا حدّدت دوراً مطلوباً قبل التحقق، فيحتاج الأعضاء إليه أولاً."
+        ),
+    ),
+    "id": dict(
+        btn_whats_this="Apa ini?",
+        help_global_bans=(
+            "Daftar ban global adalah daftar bersama akun Discord dan VRChat yang telah diban oleh Administrator O-SAVS.\n\n"
+            "**Aktif:** pengguna yang diban tidak dapat memverifikasi diri di server ini maupun mendapatkan peran terverifikasi. Menyelesaikan penyiapan juga mencabut peran dari pengguna yang diban dan sudah memilikinya.\n\n"
+            "**Nonaktif:** pengguna yang diban dapat memverifikasi diri di sini seperti pengguna lain, dan log verifikasi Anda menampilkan pemberitahuan ⚠️ Perhatian untuk mereka."
+        ),
+        help_global_sync=(
+            "O-SAVS menyimpan basis data global pengguna terverifikasi, sehingga orang hanya perlu verifikasi satu kali.\n\n"
+            "**Aktif:** anggota yang sudah terverifikasi mendapat peran secara otomatis, misalnya saat Anda menyelesaikan penyiapan atau saat mereka bergabung.\n\n"
+            "**Nonaktif:** mereka menekan tombol verifikasi di server Anda untuk mendapatkan peran. Mereka tidak memerlukan kode baru.\n\n"
+            "Jika Anda menetapkan peran pra-verifikasi wajib, anggota memerlukannya terlebih dahulu."
+        ),
+    ),
+    "pt-PT": dict(
+        btn_whats_this="O que é isto?",
+        help_global_bans=(
+            "A lista global de banimentos é uma lista partilhada de contas do Discord e do VRChat que os administradores do O-SAVS baniram.\n\n"
+            "**Ativado:** os utilizadores banidos não podem verificar-se neste servidor nem obter o cargo de verificado. Ao concluir a configuração, o cargo também é removido aos utilizadores banidos que já o tenham.\n\n"
+            "**Desativado:** os utilizadores banidos podem verificar-se aqui como qualquer outra pessoa, e os seus registos de verificação mostram um aviso de ⚠️ Cuidado para eles."
+        ),
+        help_global_sync=(
+            "O O-SAVS mantém uma base de dados global de utilizadores verificados, para que as pessoas só tenham de se verificar uma vez.\n\n"
+            "**Ativado:** os membros já verificados recebem o cargo automaticamente, por exemplo quando conclui a configuração ou quando entram.\n\n"
+            "**Desativado:** carregam no botão de verificação no seu servidor para receber o cargo. Não precisam de um código novo.\n\n"
+            "Se definir um cargo obrigatório de pré-verificação, os membros precisam dele primeiro."
+        ),
+    ),
+    "fil": dict(
+        btn_whats_this="Ano ito?",
+        help_global_bans=(
+            "Ang global na listahan ng ban ay shared na listahan ng mga Discord at VRChat account na na-ban ng mga O-SAVS Administrator.\n\n"
+            "**Naka-on:** hindi makakapag-verify ang mga naka-ban na user sa server na ito at hindi sila makakakuha ng verified role. Inaalis din sa pagtatapos ng setup ang role sa mga naka-ban na user na mayroon na nito.\n\n"
+            "**Naka-off:** makakapag-verify dito ang mga naka-ban na user gaya ng iba, at magpapakita ang iyong mga verification log ng ⚠️ Babala para sa kanila."
+        ),
+        help_global_sync=(
+            "May global database ang O-SAVS ng mga verified na user, kaya minsan lang kailangang mag-verify ang mga tao.\n\n"
+            "**Naka-on:** awtomatikong nakakakuha ng role ang mga miyembrong verified na, halimbawa kapag natapos mo ang setup o kapag sumali sila.\n\n"
+            "**Naka-off:** pipindutin nila ang verify button sa iyong server para makuha ang role. Hindi nila kailangan ng bagong code.\n\n"
+            "Kung nagtakda ka ng kailangang pre-verification role, kailangan muna ito ng mga miyembro."
+        ),
+    ),
+    "he": dict(
+        btn_whats_this="מה זה?",
+        help_global_bans=(
+            "רשימת החסימות הגלובלית היא רשימה משותפת של חשבונות Discord ו-VRChat שמנהלי O-SAVS חסמו.\n\n"
+            "**פעיל:** משתמשים חסומים לא יכולים לעבור אימות בשרת הזה ולא יקבלו את תפקיד המאומתים. סיום ההגדרה מסיר את התפקיד גם ממשתמשים חסומים שכבר יש להם אותו.\n\n"
+            "**כבוי:** משתמשים חסומים יכולים לעבור כאן אימות כמו כל אחד אחר, ויומני האימות שלך יציגו עבורם התראת ⚠️ זהירות."
+        ),
+        help_global_sync=(
+            "O-SAVS מנהלת מאגר גלובלי של משתמשים מאומתים, כך שצריך לעבור אימות רק פעם אחת.\n\n"
+            "**פעיל:** חברים שכבר אומתו מקבלים את התפקיד אוטומטית, למשל בסיום ההגדרה או בעת ההצטרפות שלהם.\n\n"
+            "**כבוי:** הם לוחצים על כפתור האימות בשרת שלך כדי לקבל את התפקיד. הם לא צריכים קוד חדש.\n\n"
+            "אם הגדרת תפקיד חובה לפני אימות, החברים צריכים לקבל אותו קודם."
+        ),
+    ),
+    "fi": dict(
+        btn_whats_this="Mikä tämä on?",
+        help_global_bans=(
+            "Maailmanlaajuinen porttikieltolista on jaettu luettelo Discord- ja VRChat-tileistä, jotka O-SAVS-ylläpitäjät ovat asettaneet porttikieltoon.\n\n"
+            "**Päällä:** porttikiellossa olevat käyttäjät eivät voi vahvistaa itseään tällä palvelimella eivätkä saada vahvistettu-roolia. Asennuksen viimeistely poistaa roolin myös porttikiellossa olevilta käyttäjiltä, joilla se jo on.\n\n"
+            "**Pois:** porttikiellossa olevat käyttäjät voivat vahvistaa itsensä täällä kuten kuka tahansa muu, ja vahvistuslokeissasi näkyy heistä ⚠️ Varoitus-ilmoitus."
+        ),
+        help_global_sync=(
+            "O-SAVS ylläpitää maailmanlaajuista tietokantaa vahvistetuista käyttäjistä, joten ihmisten tarvitsee vahvistaa itsensä vain kerran.\n\n"
+            "**Päällä:** jo vahvistetut jäsenet saavat roolin automaattisesti, esimerkiksi kun viimeistelet asennuksen tai kun he liittyvät.\n\n"
+            "**Pois:** he painavat palvelimesi vahvistuspainiketta saadakseen roolin. He eivät tarvitse uutta koodia.\n\n"
+            "Jos olet asettanut pakollisen esivahvistusroolin, jäsenillä on oltava se ensin."
+        ),
+    ),
+    "ms": dict(
+        btn_whats_this="Apakah ini?",
+        help_global_bans=(
+            "Senarai sekatan global ialah senarai kongsi akaun Discord dan VRChat yang telah disekat oleh Pentadbir O-SAVS.\n\n"
+            "**Hidup:** pengguna yang disekat tidak boleh disahkan dalam pelayan ini dan tidak mendapat peranan disahkan. Menyelesaikan persediaan juga mengalih keluar peranan daripada pengguna yang disekat dan sudah memilikinya.\n\n"
+            "**Mati:** pengguna yang disekat boleh membuat pengesahan di sini seperti orang lain, dan log pengesahan anda memaparkan notis ⚠️ Awas untuk mereka."
+        ),
+        help_global_sync=(
+            "O-SAVS menyimpan pangkalan data global pengguna yang telah disahkan, jadi orang hanya perlu mengesahkan diri sekali.\n\n"
+            "**Hidup:** ahli yang sudah disahkan mendapat peranan secara automatik, contohnya apabila anda menyelesaikan persediaan atau apabila mereka menyertai.\n\n"
+            "**Mati:** mereka menekan butang pengesahan dalam pelayan anda untuk mendapat peranan. Mereka tidak memerlukan kod baharu.\n\n"
+            "Jika anda menetapkan peranan prapengesahan yang diperlukan, ahli memerlukannya dahulu."
+        ),
+    ),
+    "sk": dict(
+        btn_whats_this="Čo je toto?",
+        help_global_bans=(
+            "Globálny zoznam banov je zdieľaný zoznam účtov Discord a VRChat, ktoré správcovia O-SAVS zabanovali.\n\n"
+            "**Zapnuté:** zabanovaní používatelia sa na tomto serveri nemôžu overiť ani získať rolu overeného. Dokončenie nastavenia tiež odoberie rolu zabanovaným používateľom, ktorí ju už majú.\n\n"
+            "**Vypnuté:** zabanovaní používatelia sa tu môžu overiť ako ktokoľvek iný a v tvojich protokoloch overenia sa pri nich zobrazí upozornenie ⚠️ Pozor."
+        ),
+        help_global_sync=(
+            "O-SAVS vedie globálnu databázu overených používateľov, takže sa ľudia musia overiť iba raz.\n\n"
+            "**Zapnuté:** už overení členovia dostanú rolu automaticky, napríklad keď dokončíš nastavenie alebo keď sa pripoja.\n\n"
+            "**Vypnuté:** na získanie roly stlačia na tvojom serveri tlačidlo overenia. Nový kód nepotrebujú.\n\n"
+            "Ak nastavíš povinnú rolu pred overením, členovia ju musia mať ako prvú."
+        ),
+    ),
+    "hi": dict(
+        btn_whats_this="यह क्या है?",
+        help_global_bans=(
+            "वैश्विक प्रतिबंध सूची Discord और VRChat खातों की एक साझा सूची है, जिन्हें O-SAVS एडमिनिस्ट्रेटर्स ने प्रतिबंधित किया है।\n\n"
+            "**चालू:** प्रतिबंधित उपयोगकर्ता इस सर्वर में सत्यापित नहीं हो सकते और सत्यापित भूमिका नहीं पा सकते। सेटअप पूरा करने पर वे प्रतिबंधित उपयोगकर्ता भी इस भूमिका से हटा दिए जाते हैं जिनके पास यह पहले से है।\n\n"
+            "**बंद:** प्रतिबंधित उपयोगकर्ता यहाँ किसी भी अन्य व्यक्ति की तरह सत्यापित हो सकते हैं, और आपके सत्यापन लॉग में उनके लिए ⚠️ सावधानी सूचना दिखती है।"
+        ),
+        help_global_sync=(
+            "O-SAVS सत्यापित उपयोगकर्ताओं का एक वैश्विक डेटाबेस रखता है, इसलिए लोगों को केवल एक बार सत्यापित होना पड़ता है।\n\n"
+            "**चालू:** पहले से सत्यापित सदस्यों को भूमिका अपने-आप मिल जाती है, जैसे सेटअप पूरा करने पर या उनके जुड़ने पर।\n\n"
+            "**बंद:** भूमिका पाने के लिए वे आपके सर्वर में सत्यापित करने का बटन दबाते हैं। उन्हें नए कोड की ज़रूरत नहीं होती।\n\n"
+            "यदि आपने अनिवार्य प्री-वेरिफ़िकेशन भूमिका सेट की है, तो सदस्यों को पहले वह भूमिका चाहिए।"
+        ),
+    ),
+    "el": dict(
+        btn_whats_this="Τι είναι αυτό;",
+        help_global_bans=(
+            "Η καθολική λίστα αποκλεισμών είναι μια κοινή λίστα λογαριασμών Discord και VRChat που έχουν αποκλειστεί από τους διαχειριστές του O-SAVS.\n\n"
+            "**Ενεργό:** οι αποκλεισμένοι χρήστες δεν μπορούν να επαληθευτούν σε αυτόν τον διακομιστή ούτε να λάβουν τον ρόλο επαληθευμένου. Η ολοκλήρωση της ρύθμισης αφαιρεί τον ρόλο και από τους αποκλεισμένους χρήστες που τον έχουν ήδη.\n\n"
+            "**Ανενεργό:** οι αποκλεισμένοι χρήστες μπορούν να επαληθευτούν εδώ όπως όλοι οι υπόλοιποι και τα αρχεία καταγραφής επαλήθευσης σας εμφανίζουν για αυτούς μια ειδοποίηση ⚠️ Προσοχή."
+        ),
+        help_global_sync=(
+            "Το O-SAVS διατηρεί μια καθολική βάση δεδομένων επαληθευμένων χρηστών, ώστε οι άνθρωποι να χρειάζεται να επαληθευτούν μόνο μία φορά.\n\n"
+            "**Ενεργό:** τα ήδη επαληθευμένα μέλη λαμβάνουν τον ρόλο αυτόματα, για παράδειγμα όταν ολοκληρώσετε τη ρύθμιση ή όταν συνδεθούν στον διακομιστή.\n\n"
+            "**Ανενεργό:** πατούν το κουμπί επαλήθευσης στον διακομιστή σας για να λάβουν τον ρόλο. Δεν χρειάζονται νέο κωδικό.\n\n"
+            "Αν ορίσετε υποχρεωτικό ρόλο προ-επαλήθευσης, τα μέλη τον χρειάζονται πρώτα."
+        ),
+    ),
+    "da": dict(
+        btn_whats_this="Hvad er det her?",
+        help_global_bans=(
+            "Den globale banliste er en fælles liste over Discord- og VRChat-konti, som O-SAVS-administratorer har udelukket.\n\n"
+            "**Til:** udelukkede brugere kan ikke verificere sig på denne server eller få den verificerede rolle. Når du fuldfører opsætningen, fjernes rollen også fra udelukkede brugere, der allerede har den.\n\n"
+            "**Fra:** udelukkede brugere kan verificere sig her som alle andre, og dine verifikationslogge viser en ⚠️ Advarsel om dem."
+        ),
+        help_global_sync=(
+            "O-SAVS har en global database over verificerede brugere, så folk kun behøver at verificere sig én gang.\n\n"
+            "**Til:** allerede verificerede medlemmer får rollen automatisk, for eksempel når du fuldfører opsætningen, eller når de kommer ind på serveren.\n\n"
+            "**Fra:** de trykker på verifikationsknappen på din server for at få rollen. De behøver ikke en ny kode.\n\n"
+            "Hvis du har angivet en påkrævet rolle før verifikation, skal medlemmerne have den først."
+        ),
+    ),
+    "nb": dict(
+        btn_whats_this="Hva er dette?",
+        help_global_bans=(
+            "Den globale utestengelseslisten er en delt liste over Discord- og VRChat-kontoer som O-SAVS-administratorer har utestengt.\n\n"
+            "**På:** utestengte brukere kan ikke verifisere seg på denne serveren eller få den verifiserte rollen. Når du fullfører oppsettet, fjernes rollen også fra utestengte brukere som allerede har den.\n\n"
+            "**Av:** utestengte brukere kan verifisere seg her som alle andre, og verifiseringsloggene dine viser en ⚠️ Advarsel om dem."
+        ),
+        help_global_sync=(
+            "O-SAVS har en global database over verifiserte brukere, så folk bare trenger å verifisere seg én gang.\n\n"
+            "**På:** medlemmer som allerede er verifisert, får rollen automatisk, for eksempel når du fullfører oppsettet eller når de blir med.\n\n"
+            "**Av:** de trykker på verifiseringsknappen på serveren din for å få rollen. De trenger ikke en ny kode.\n\n"
+            "Hvis du har angitt en obligatorisk rolle før verifisering, må medlemmene ha den først."
+        ),
+    ),
+    "fa": dict(
+        btn_whats_this="این چیست؟",
+        help_global_bans=(
+            "فهرست مسدودی سراسری یک فهرست مشترک از حساب‌های Discord و VRChat است که مدیران O-SAVS آن‌ها را مسدود کرده‌اند.\n\n"
+            "**روشن:** کاربران مسدودشده نمی‌توانند در این سرور تأیید شوند و نقش تأییدشده را دریافت کنند. با پایان تنظیمات، این نقش از کاربران مسدودشده‌ای که از قبل آن را دارند نیز برداشته می‌شود.\n\n"
+            "**خاموش:** کاربران مسدودشده می‌توانند مثل بقیه اینجا تأیید شوند و گزارش‌های تأیید شما برای آن‌ها اعلان ⚠️ هشدار نمایش می‌دهد."
+        ),
+        help_global_sync=(
+            "O-SAVS یک پایگاه داده سراسری از کاربران تأییدشده نگه می‌دارد، بنابراین افراد فقط یک بار باید تأیید شوند.\n\n"
+            "**روشن:** اعضایی که از قبل تأیید شده‌اند نقش را به‌صورت خودکار می‌گیرند، مثلاً هنگام پایان تنظیمات یا زمان پیوستنشان.\n\n"
+            "**خاموش:** آن‌ها برای گرفتن نقش، دکمه تأیید را در سرور شما می‌زنند. به کد جدید نیازی ندارند.\n\n"
+            "اگر نقش الزامی پیش از تأیید تعیین کرده باشید، اعضا ابتدا به آن نقش نیاز دارند."
+        ),
+    ),
+    "sr": dict(
+        btn_whats_this="Шта је ово?",
+        help_global_bans=(
+            "Глобална листа забрана је заједничка листа Discord и VRChat налога које су администратори O-SAVS-а забранили.\n\n"
+            "**Укључено:** забрањени корисници не могу да се верификују на овом серверу нити да добију улогу верификованог. Завршетак подешавања уклања улогу и забрањеним корисницима који је већ имају.\n\n"
+            "**Искључено:** забрањени корисници могу овде да се верификују као и сви остали, а ваши записници верификације за њих приказују обавештење ⚠️ Опрез."
+        ),
+        help_global_sync=(
+            "O-SAVS води глобалну базу верификованих корисника, па људи морају да се верификују само једном.\n\n"
+            "**Укључено:** већ верификовани чланови аутоматски добијају улогу, на пример када завршите подешавање или када се придруже.\n\n"
+            "**Искључено:** они притискају дугме за верификацију на вашем серверу да би добили улогу. Нови код им није потребан.\n\n"
+            "Ако поставите обавезну улогу пре верификације, чланови прво морају да је имају."
+        ),
+    ),
+    "hr": dict(
+        btn_whats_this="Što je ovo?",
+        help_global_bans=(
+            "Globalni popis zabrana zajednički je popis Discord i VRChat računa koje su administratori O-SAVS-a zabranili.\n\n"
+            "**Uključeno:** zabranjeni korisnici ne mogu se potvrditi na ovom poslužitelju niti dobiti ulogu potvrđenog. Završetak postavljanja uklanja ulogu i zabranjenim korisnicima koji je već imaju.\n\n"
+            "**Isključeno:** zabranjeni korisnici ovdje se mogu potvrditi kao i svi ostali, a vaši zapisnici potvrde za njih prikazuju obavijest ⚠️ Oprez."
+        ),
+        help_global_sync=(
+            "O-SAVS vodi globalnu bazu potvrđenih korisnika pa se ljudi trebaju potvrditi samo jednom.\n\n"
+            "**Uključeno:** već potvrđeni članovi automatski dobivaju ulogu, na primjer kad završite postavljanje ili kad se pridruže.\n\n"
+            "**Isključeno:** pritišću gumb za potvrdu na vašem poslužitelju kako bi dobili ulogu. Novi kôd im nije potreban.\n\n"
+            "Ako postavite obveznu ulogu prije potvrde, članovi je prvo moraju imati."
+        ),
+    ),
+    "bn": dict(
+        btn_whats_this="এটা কী?",
+        help_global_bans=(
+            "বৈশ্বিক নিষেধাজ্ঞা তালিকা হলো Discord ও VRChat অ্যাকাউন্টের একটি যৌথ তালিকা, যেগুলো O-SAVS অ্যাডমিনিস্ট্রেটররা নিষিদ্ধ করেছেন।\n\n"
+            "**চালু:** নিষিদ্ধ ব্যবহারকারীরা এই সার্ভারে যাচাই করতে পারবেন না এবং যাচাইকৃত রোল পাবেন না। সেটআপ শেষ করলে যাদের কাছে রোলটি আগে থেকেই আছে, সেই নিষিদ্ধ ব্যবহারকারীদের কাছ থেকেও তা সরিয়ে নেওয়া হয়।\n\n"
+            "**বন্ধ:** নিষিদ্ধ ব্যবহারকারীরা অন্য সবার মতোই এখানে যাচাই করতে পারবেন, আর আপনার যাচাইকরণ লগে তাদের জন্য ⚠️ সতর্কতা বিজ্ঞপ্তি দেখাবে।"
+        ),
+        help_global_sync=(
+            "O-SAVS যাচাইকৃত ব্যবহারকারীদের একটি বৈশ্বিক ডেটাবেস রাখে, তাই মানুষকে শুধু একবারই যাচাই করতে হয়।\n\n"
+            "**চালু:** আগেই যাচাইকৃত সদস্যরা স্বয়ংক্রিয়ভাবে রোল পান, যেমন আপনি সেটআপ শেষ করলে বা তারা যোগ দিলে।\n\n"
+            "**বন্ধ:** রোল পেতে তারা আপনার সার্ভারে যাচাই বোতাম চাপেন। তাদের নতুন কোডের দরকার হয় না।\n\n"
+            "আপনি যদি আবশ্যিক প্রি-ভেরিফিকেশন রোল সেট করে থাকেন, তবে সদস্যদের আগে সেটি লাগবে।"
+        ),
+    ),
+    "bg": dict(
+        btn_whats_this="Какво е това?",
+        help_global_bans=(
+            "Глобалният списък със забрани е споделен списък с акаунти в Discord и VRChat, които администраторите на O-SAVS са забранили.\n\n"
+            "**Включено:** забранените потребители не могат да се потвърдят на този сървър и не получават ролята на потвърден. Завършването на настройката премахва ролята и от забранените потребители, които вече я имат.\n\n"
+            "**Изключено:** забранените потребители могат да се потвърдят тук като всички останали, а вашите дневници за потвърждение показват за тях известие ⚠️ Внимание."
+        ),
+        help_global_sync=(
+            "O-SAVS поддържа глобална база данни с потвърдени потребители, така че хората трябва да се потвърдят само веднъж.\n\n"
+            "**Включено:** вече потвърдените членове получават ролята автоматично, например когато завършите настройката или когато се присъединят.\n\n"
+            "**Изключено:** те натискат бутона за потвърждение във вашия сървър, за да получат ролята. Не им е нужен нов код.\n\n"
+            "Ако сте задали задължителна роля преди потвърждаване, членовете първо се нуждаят от нея."
+        ),
+    ),
+    "ca": dict(
+        btn_whats_this="Què és això?",
+        help_global_bans=(
+            "La llista global de bloqueigs és una llista compartida de comptes de Discord i VRChat que els administradors d'O-SAVS han bloquejat.\n\n"
+            "**Activat:** els usuaris bloquejats no es poden verificar en aquest servidor ni obtenir el rol de verificat. En acabar la configuració, també s'elimina el rol dels usuaris bloquejats que ja el tenen.\n\n"
+            "**Desactivat:** els usuaris bloquejats es poden verificar aquí com qualsevol altre, i els teus registres de verificació mostren per a ells un avís de ⚠️ Precaució."
+        ),
+        help_global_sync=(
+            "O-SAVS manté una base de dades global d'usuaris verificats, així que només cal verificar-se una vegada.\n\n"
+            "**Activat:** els membres ja verificats reben el rol automàticament, per exemple quan acabes la configuració o quan s'hi uneixen.\n\n"
+            "**Desactivat:** premen el botó de verificació al teu servidor per obtenir el rol. No necessiten un codi nou.\n\n"
+            "Si has definit un rol de preverificació obligatori, els membres el necessiten primer."
+        ),
+    ),
+}
+for _code, _strings in _WHATS_THIS.items():
+    _MESSAGES[_code].update(_strings)
+
+_TOGGLE_OPTIONS = {
+    "en": ('Keep it on', 'Turn it off'),
+    "de": ('Eingeschaltet lassen', 'Ausschalten'),
+    "es": ('Dejarlo activado', 'Desactivarlo'),
+    "es-419": ('Dejarlo activado', 'Desactivarlo'),
+    "it": ('Lascia attivo', 'Disattiva'),
+    "hu": ('Maradjon bekapcsolva', 'Kikapcsolás'),
+    "nl": ('Aan laten', 'Uitzetten'),
+    "pl": ('Pozostaw włączone', 'Wyłącz'),
+    "pt-BR": ('Manter ativado', 'Desativar'),
+    "ro": ('Păstrează activat', 'Dezactivează'),
+    "sv": ('Behåll på', 'Stäng av'),
+    "vi": ('Giữ bật', 'Tắt đi'),
+    "tr": ('Açık kalsın', 'Kapat'),
+    "cs": ('Nechat zapnuté', 'Vypnout'),
+    "ru": ('Оставить включённым', 'Выключить'),
+    "uk": ('Залишити увімкненим', 'Вимкнути'),
+    "th": ('เปิดไว้ต่อไป', 'ปิดใช้งาน'),
+    "zh-CN": ('保持开启', '关闭'),
+    "zh-TW": ('保持開啟', '關閉'),
+    "ja": ('オンのままにする', 'オフにする'),
+    "ko": ('켜 두기', '끄기'),
+    "fr": ('Laisser activé', 'Désactiver'),
+    "ar": ('إبقاؤه مفعّلاً', 'إيقافه'),
+    "id": ('Tetap aktifkan', 'Matikan'),
+    "pt-PT": ('Manter ativado', 'Desativar'),
+    "fil": ('Panatilihing naka-on', 'I-off'),
+    "he": ('להשאיר מופעל', 'לכבות'),
+    "fi": ('Pidä päällä', 'Poista käytöstä'),
+    "ms": ('Kekalkan hidup', 'Matikan'),
+    "sk": ('Nechať zapnuté', 'Vypnúť'),
+    "hi": ('चालू रहने दें', 'बंद करें'),
+    "el": ('Να μείνει ενεργό', 'Απενεργοποίηση'),
+    "da": ('Lad den være slået til', 'Slå fra'),
+    "nb": ('La den stå på', 'Slå av'),
+    "fa": ('روشن بماند', 'خاموش شود'),
+    "sr": ('Остави укључено', 'Искључи'),
+    "hr": ('Ostavi uključeno', 'Isključi'),
+    "bn": ('চালু রাখুন', 'বন্ধ করুন'),
+    "bg": ('Остави включено', 'Изключи'),
+    "ca": ('Deixa-ho activat', 'Desactiva-ho'),
+}
+for _code, (_on, _off) in _TOGGLE_OPTIONS.items():
+    _MESSAGES[_code].update(opt_keep_on=_on, opt_turn_off=_off)
+
+_CAUTION_TEXT = {
+    "en": ("Caution", "This user is on the global banned user database. If you want the reason they are on that database, you can create a support ticket in {support}."),
+    "de": ("Achtung", "Dieser Nutzer steht in der globalen Sperrdatenbank. Wenn du den Grund dafür wissen möchtest, kannst du ein Support-Ticket in {support} erstellen."),
+    "es": ("Precaución", "Este usuario está en la base de datos global de usuarios bloqueados. Si quieres saber el motivo, puedes abrir un ticket de soporte en {support}."),
+    "es-419": ("Precaución", "Este usuario está en la base de datos global de usuarios bloqueados. Si quieres saber el motivo, puedes crear un ticket de soporte en {support}."),
+    "it": ("Attenzione", "Questo utente è nel database globale degli utenti bannati. Se vuoi conoscere il motivo, puoi aprire un ticket di supporto in {support}."),
+    "hu": ("Figyelem", "Ez a felhasználó szerepel a globálisan kitiltottak adatbázisában. Ha tudni szeretnéd az okát, nyithatsz egy támogatási jegyet itt: {support}."),
+    "nl": ("Let op", "Deze gebruiker staat in de globale database van gebande gebruikers. Wil je de reden weten, maak dan een supportticket aan in {support}."),
+    "pl": ("Uwaga", "Ten użytkownik znajduje się w globalnej bazie zbanowanych. Jeśli chcesz poznać powód, możesz utworzyć zgłoszenie do pomocy w {support}."),
+    "pt-BR": ("Cuidado", "Este usuário está no banco de dados global de usuários banidos. Se quiser saber o motivo, você pode abrir um ticket de suporte em {support}."),
+    "ro": ("Atenție", "Acest utilizator se află în baza de date globală a utilizatorilor interziși. Dacă vrei să afli motivul, poți crea un tichet de suport în {support}."),
+    "sv": ("Varning", "Den här användaren finns i den globala databasen över bannade användare. Vill du veta varför kan du skapa ett supportärende i {support}."),
+    "vi": ("Cảnh báo", "Người dùng này nằm trong cơ sở dữ liệu cấm toàn cầu. Nếu muốn biết lý do, bạn có thể tạo phiếu hỗ trợ tại {support}."),
+    "tr": ("Dikkat", "Bu kullanıcı küresel yasaklı kullanıcı veritabanında bulunuyor. Nedenini öğrenmek istersen {support} sunucusunda bir destek talebi oluşturabilirsin."),
+    "cs": ("Pozor", "Tento uživatel je v globální databázi zabanovaných. Pokud chceš znát důvod, můžeš vytvořit tiket podpory v {support}."),
+    "ru": ("Внимание", "Этот пользователь находится в глобальной базе забаненных. Чтобы узнать причину, создайте обращение в поддержку в {support}."),
+    "uk": ("Увага", "Цей користувач є в глобальній базі забанених. Щоб дізнатися причину, створіть звернення до підтримки в {support}."),
+    "th": ("ข้อควรระวัง", "ผู้ใช้นี้อยู่ในฐานข้อมูลผู้ใช้ที่ถูกแบนสากล หากต้องการทราบเหตุผล คุณสามารถเปิดตั๋วช่วยเหลือได้ที่ {support}"),
+    "zh-CN": ("注意", "该用户在全局封禁用户数据库中。如需了解原因，可以在 {support} 提交支持工单。"),
+    "zh-TW": ("注意", "此使用者位於全域封鎖使用者資料庫中。如需了解原因，可以在 {support} 開立支援工單。"),
+    "ja": ("注意", "このユーザーはグローバルBANデータベースに登録されています。理由を知りたい場合は、{support} でサポートチケットを作成してください。"),
+    "ko": ("주의", "이 사용자는 전체 차단 사용자 데이터베이스에 등록되어 있습니다. 사유를 알고 싶다면 {support}에서 지원 티켓을 생성하세요."),
+    "fr": ("Attention", "Cet utilisateur figure dans la base de données globale des utilisateurs bannis. Pour en connaître la raison, vous pouvez créer un ticket d'assistance sur {support}."),
+    "ar": ("تنبيه", "هذا المستخدم مدرج في قاعدة بيانات المستخدمين المحظورين عالمياً. لمعرفة السبب، يمكنك إنشاء تذكرة دعم في {support}."),
+    "id": ("Perhatian", "Pengguna ini ada di basis data pengguna yang diban global. Jika ingin mengetahui alasannya, Anda dapat membuat tiket dukungan di {support}."),
+    "pt-PT": ("Cuidado", "Este utilizador está na base de dados global de utilizadores banidos. Se quiser saber o motivo, pode criar um ticket de suporte em {support}."),
+    "fil": ("Babala", "Ang user na ito ay nasa global database ng mga naka-ban. Kung gusto mong malaman ang dahilan, maaari kang gumawa ng support ticket sa {support}."),
+    "he": ("זהירות", "המשתמש הזה נמצא במאגר המשתמשים החסומים הגלובלי. אם ברצונך לדעת את הסיבה, אפשר לפתוח פנייה לתמיכה ב-{support}."),
+    "fi": ("Varoitus", "Tämä käyttäjä on maailmanlaajuisessa porttikieltotietokannassa. Jos haluat tietää syyn, voit luoda tukipyynnön täällä: {support}."),
+    "ms": ("Awas", "Pengguna ini berada dalam pangkalan data pengguna yang disekat global. Jika anda mahu tahu sebabnya, anda boleh membuat tiket sokongan di {support}."),
+    "sk": ("Pozor", "Tento používateľ je v globálnej databáze zabanovaných. Ak chceš poznať dôvod, môžeš vytvoriť tiket podpory v {support}."),
+    "hi": ("सावधानी", "यह उपयोगकर्ता वैश्विक प्रतिबंधित उपयोगकर्ता डेटाबेस में है। कारण जानने के लिए आप {support} में सहायता टिकट बना सकते हैं।"),
+    "el": ("Προσοχή", "Αυτός ο χρήστης βρίσκεται στην καθολική βάση αποκλεισμένων χρηστών. Αν θέλετε να μάθετε τον λόγο, μπορείτε να ανοίξετε αίτημα υποστήριξης στο {support}."),
+    "da": ("Advarsel", "Denne bruger står i den globale database over udelukkede brugere. Vil du kende årsagen, kan du oprette en supportsag i {support}."),
+    "nb": ("Advarsel", "Denne brukeren står i den globale databasen over utestengte brukere. Vil du vite grunnen, kan du opprette en supportsak i {support}."),
+    "fa": ("هشدار", "این کاربر در پایگاه داده سراسری کاربران مسدودشده قرار دارد. برای دانستن دلیل آن می‌توانید در {support} تیکت پشتیبانی بسازید."),
+    "sr": ("Опрез", "Овај корисник се налази у глобалној бази забрањених корисника. Ако желите да сазнате разлог, можете отворити тикет за подршку у {support}."),
+    "hr": ("Oprez", "Ovaj korisnik nalazi se u globalnoj bazi zabranjenih korisnika. Ako želite saznati razlog, možete otvoriti zahtjev za podršku u {support}."),
+    "bn": ("সতর্কতা", "এই ব্যবহারকারী বৈশ্বিক নিষিদ্ধ ব্যবহারকারী ডেটাবেসে আছেন। কারণ জানতে চাইলে {support}-এ একটি সাপোর্ট টিকিট তৈরি করতে পারেন।"),
+    "bg": ("Внимание", "Този потребител е в глобалната база със забранени потребители. Ако искате да знаете причината, можете да създадете тикет за поддръжка в {support}."),
+    "ca": ("Precaució", "Aquest usuari és a la base de dades global d'usuaris bloquejats. Si vols saber-ne el motiu, pots crear un tiquet de suport a {support}."),
+}
+
+for _code, (_title, _body) in _CAUTION_TEXT.items():
+    _MESSAGES[_code].update(caution_title=_title, caution_body=_body)
+
 def get_text(key: str, code=None, **values) -> str:
     table = _MESSAGES.get(code or DEFAULT_LANGUAGE, _MESSAGES[DEFAULT_LANGUAGE])
     text = table.get(key) or _MESSAGES[DEFAULT_LANGUAGE][key]

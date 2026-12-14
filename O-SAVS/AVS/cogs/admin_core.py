@@ -543,9 +543,6 @@ async def perform_ban(
     did_not_have_count = 0
     error_summary = []
 
-    if discord_id:
-        await remove_verified_user(discord_id)
-
     if ban_discord:
         for guild in bot.guilds:
             member = guild.get_member(ban_discord)
@@ -554,7 +551,7 @@ async def perform_ban(
 
             settings = await get_server_settings(guild.id)
             role_id = settings.get("verified_role")
-            if not role_id:
+            if not role_id or not settings["global_bans"]:
                 continue
 
             role = guild.get_role(role_id)

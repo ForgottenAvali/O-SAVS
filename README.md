@@ -17,7 +17,7 @@
 
 <div align="center">
 
-O-SAVS (Open-Source Age Verification System) is a global Discord age-verification bot designed to integrate seamlessly with VRChat profiles. It allows server administrators to restrict adult spaces by ensuring members have verified their 18+ status on VRChat. Once a user is verified in one server running O-SAVS, their status automatically syncs across all mutual servers operating the bot.
+O-SAVS (Open-Source Age Verification System) is a global Discord age-verification bot designed to integrate seamlessly with VRChat profiles. It allows server administrators to restrict adult spaces by ensuring members have verified their 18+ status on VRChat. Once a user is verified in one server running O-SAVS, their status syncs across mutual servers operating the bot, subject to each server's [setup choices](#server-setup).
 
 **Quick Links**<br />
 [Features](#features) · [Admin Dashboard](#admin-dashboard) · [Maintenance Mode](#maintenance-mode) · [Self-Hosted Administration](#self-hosted-administration) · [Database](#database-architecture) · [Installation](#installation--host-setup) · [Team](#community--team) · [Legal](#legal--policies)
@@ -45,27 +45,27 @@ O-SAVS (Open-Source Age Verification System) is a global Discord age-verificatio
 
 ## How It Works
 
-1. **Request.** A member selects **Age Verify** on a server's verification panel and submits their VRChat account profile link or raw User ID (`usr_...`). The bot issues a unique verification code.
+1. **Request.** A member selects **Age Verify** on a server's verification panel. Members who are already verified get the role straight away. Everyone else submits their VRChat account profile link or raw User ID (`usr_...`). The bot issues a unique verification code.
 2. **Placement.** The member places the generated verification code in their VRChat bio.
 3. **Confirmation.** The member clicks **I've updated my profile**. The bot checks the member's VRChat public profile to confirm account ownership and verifies that the account holds official VRChat 18+ age verification status.
-4. **Assignment & Sync.** Upon verification, the verified role is assigned in the current server and automatically synced across all mutual servers running O-SAVS.
+4. **Assignment & Sync.** Upon verification, the verified role is assigned in the current server and automatically synced across mutual servers running O-SAVS that have global verification sync on.
 5. **Localization.** Users can press **Change Language** on the verification panel and pick from any of the 40 supported languages. The whole flow (instructions, buttons, prompts, and messages) is then shown in that language. Each server also has a configurable default language.
 
 ---
 
 ## Features
 
-- **Global Verification Sync.** Verify once and be synced automatically across all participating Discord servers.
+- **Global Verification Sync.** Verify once and be synced automatically across participating Discord servers. Servers can turn this off, in which case verified members press **Age Verify** to get the role, without entering their VRChat ID again.
 - **VRChat Profile Integration.** Generates custom verification codes for users to place in their VRChat bio to prove account ownership.
 - **40 Languages.** The verification panel, prompts, notices, and the setup wizard are fully localized. Users can switch language per session, and servers set their own default.
 - **Interactive Setup Wizard.** The `/setup` slash command creates a private `#verification-logs` channel and walks admins through configuration. See [Server Setup](#server-setup).
 - **Self-Service Data Deletion.** Anyone can run `/data-deletion` to delete their own verification record. After a confirmation that warns them, it removes their verified role from every server they share with the bot. See [Data Deletion](#data-deletion).
 - **Required Pre-Role (Optional).** Servers can require members to hold a specific role before they can verify. The verified role is granted automatically once a verified member acquires the required role.
 - **Role Hierarchy Safety.** Built-in checks prevent configuration failures when managing role assignments.
-- **Auto-Syncing.** Verified roles are assigned automatically to members who join, to members already in the global database when a server is set up, and to verified members when the bot starts. Globally banned users are skipped.
+- **Auto-Syncing.** Verified roles are assigned automatically to members who join, to members already in the global database when a server is set up, and to verified members when the bot starts. This applies to servers with global verification sync on. Servers with the global ban list on skip banned users.
 - **Panel Updates.** On startup and after every maintenance exit, verification panels are checked and refreshed automatically if their layout has changed.
 - **Maintenance Mode.** Pauses new verifications without taking the bot offline. See [Maintenance Mode](#maintenance-mode).
-- **Global Bans.** Discord and VRChat IDs can be banned globally, and entire servers can be banned. Banned servers are left immediately, and the bot leaves again if re-added. The primary server can never be banned. When an evidence forum is configured, each global user ban and server ban also opens an evidence thread, and unbanning posts a note in that same thread. Ban reasons are stored encrypted in the database (see [Database Architecture](#database-architecture)).
+- **Global Bans.** Discord and VRChat IDs can be banned globally, and entire servers can be banned. Each server can choose whether to apply the user ban list. With it off, banned users can verify there and the verification log shows a caution. Banned servers are left immediately, and the bot leaves again if re-added. The primary server can never be banned. When an evidence forum is configured, each global user ban and server ban also opens an evidence thread, and unbanning posts a note in that same thread. Ban reasons are stored encrypted in the database (see [Database Architecture](#database-architecture)).
 - **Auto-Cleanup.** Purges a server's configuration from the O-SAVS database upon bot removal. Discord roles, channels, and member verifications are left intact.
 - **Single-Instance Lock.** Prevents two copies of the bot from running on the same host at once.
 - **Admin Dashboard.** A standalone desktop application used by O-SAVS Administration to manage the bot. See [Admin Dashboard](#admin-dashboard).
@@ -92,8 +92,12 @@ Server administrators run `/setup` (requires the **Administrator** permission). 
 3. **Required Pre-Verification Role** (optional). A role members must hold before they can verify.
 4. **Verification Panel Channel** (required). Where the panel is posted.
 5. **Code Prefix** (optional). Prefix for generated codes, defaulting to `AVS-`.
+6. **Global Ban List** (on by default). When on, globally banned users can't get the verified role in the server.
+7. **Global Verification Sync** (on by default). When on, already verified members get the role automatically. When off, they press **Age Verify** to get it.
 
-When you press **Complete Setup**, the settings are saved, the verification panel is posted, and every member already in the global database is given the verified role.
+Steps 6 and 7 each have a **What's this?** button that explains them in the selected language. Running `/setup` again keeps the saved choices for both.
+
+When you press **Complete Setup**, the settings are saved, and the verification panel is posted. With global verification sync on, members already in the global database are given the verified role. With the global ban list on, banned users are skipped and the role is removed from any who already hold it.
 
 ---
 
@@ -159,7 +163,7 @@ Commands are registered under `/admin` in the server set as `PRIMARY_SERVER`, an
 
 - `/admin link <user> <vrchat_id> [reason]` globally links a Discord user to a VRChat account.
 - `/admin unlink <user> [reason]` globally unlinks a Discord user.
-- `/admin ban <target> <reason>` globally bans a Discord ID or VRChat ID from verifying, and removes the verified role from the user everywhere.
+- `/admin ban <target> <reason>` globally bans a Discord ID or VRChat ID, and removes the verified role from the user in every server that applies the ban list. The verification record is kept.
 - `/admin unban <target> <reason>` removes a global ban.
 - `/admin bancheck <target>` checks whether a Discord ID or VRChat ID is banned.
 - `/admin servers` lists the servers the bot is in.
@@ -179,7 +183,7 @@ Commands are registered under `/admin` in the server set as `PRIMARY_SERVER`, an
 
 Stored in `utils/database.db` (SQLite, WAL mode).
 
-- **`server_settings`** stores per-guild configuration. Primary key: `server_id`. Fields: `verified_role`, `verify_channel`, `verification_logs`, `av_start_code`, `required_role`, `language`.
+- **`server_settings`** stores per-guild configuration. Primary key: `server_id`. Fields: `verified_role`, `verify_channel`, `verification_logs`, `av_start_code`, `required_role`, `language`, `global_bans`, `global_sync`.
 - **`verified_users`** maps Discord accounts to VRChat accounts. Primary key: `discord_id`. Fields: `vrchat_id` (unique, stored lowercase).
 - **`banned_users`** holds global user ban records. Primary key: `target_id`, which may be either a Discord ID or a VRChat User ID. Fields: `reason` (stored encrypted), `moderator_id`, `timestamp`, `ban_group`, `evidence_thread_id`. Bans issued together (a Discord ID and its linked VRChat ID) share a `ban_group`, so lifting one lifts the other.
 - **`banned_servers`** holds banned server records. The bot automatically leaves any server listed here. Primary key: `server_id`. Fields: `reason` (stored encrypted), `moderator_id`, `timestamp`, `evidence_thread_id`.

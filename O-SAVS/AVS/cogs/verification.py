@@ -21,6 +21,7 @@ from data.database import (
     get_verified_among,
     delete_server_settings,
     is_banned,
+    is_pair_banned,
     get_maintenance_mode,
     remove_verified_user,
 )
@@ -123,11 +124,11 @@ def notice(text: str, language=None) -> ui.LayoutView:
         items += [sep(), ui.TextDisplay(body)]
     return static_layout(ui.Container(*items, accent_colour=colour))
 
-def log_layout(title: str, colour: discord.Colour, fields: list, footer: Optional[str] = None) -> ui.LayoutView:
+def log_layout(title: str, colour: discord.Colour, fields: list, footer: Optional[str] = None, caution: Optional[str] = None) -> ui.LayoutView:
     details = "\n".join(f"**{name}:** {value}" for name, value in fields)
     if footer:
         details += f"\n{footer}"
-    return static_layout(
+    view = static_layout(
         ui.Container(
             ui.TextDisplay(f"# {title}"),
             sep(),
@@ -135,6 +136,16 @@ def log_layout(title: str, colour: discord.Colour, fields: list, footer: Optiona
             accent_colour=colour
         )
     )
+    if caution:
+        heading = get_text("caution_title", caution)
+        body = get_text("caution_body", caution)
+        view.add_item(ui.Container(
+            ui.TextDisplay(f"# ⚠️ {heading}"),
+            sep(),
+            ui.TextDisplay(body),
+            accent_colour=discord.Color.red()
+        ))
+    return view
 
 class Moment(NamedTuple):
     at: datetime
@@ -143,13 +154,13 @@ class Moment(NamedTuple):
 def current_moment() -> Moment:
     return Moment(discord.utils.utcnow(), time.monotonic())
 
-async def send_log(channel: discord.TextChannel, title: str, colour: discord.Colour, fields: list, verified: Optional[Moment] = None):
+async def send_log(channel: discord.TextChannel, title: str, colour: discord.Colour, fields: list, verified: Optional[Moment] = None, caution: Optional[str] = None):
     def is_late() -> bool:
         return verified is not None and time.monotonic() - verified.clock > LOG_DELAY_SECONDS
 
     def build(late: bool) -> ui.LayoutView:
         footer = f"Verified at <t:{int(verified.at.timestamp())}:F>" if late else None
-        return log_layout(title, colour, fields, footer)
+        return log_layout(title, colour, fields, footer, caution)
 
     late = is_late()
     message = await channel.send(view=build(late), allowed_mentions=discord.AllowedMentions.none())
@@ -195,11 +206,13 @@ def has_age_button(components) -> bool:
     return False
 
 async def verification_blocked(interaction: Interaction, vrchat_id: str, language: Optional[str]) -> bool:
-    if await is_banned(interaction.user.id):
+    enforce_bans = (await get_server_settings(interaction.guild_id))["global_bans"]
+
+    if enforce_bans and await is_banned(interaction.user.id):
         await interaction.followup.send(view=notice(get_text("banned_discord", language), language), ephemeral=True)
         return True
 
-    if await is_banned(vrchat_id):
+    if enforce_bans and await is_banned(vrchat_id):
         await interaction.followup.send(view=notice(get_text("banned_vrchat", language), language), ephemeral=True)
         return True
 
@@ -221,6 +234,7 @@ async def finalize_verification(bot: commands.Bot, cog: commands.Cog, interactio
 
     verified = current_moment()
     origin_role_added = False
+    banned = await is_pair_banned(interaction.user.id, vrchat_id)
 
     for guild in bot.guilds:
         member = guild.get_member(interaction.user.id)
@@ -232,6 +246,12 @@ async def finalize_verification(bot: commands.Bot, cog: commands.Cog, interactio
         required_role_id = settings.get("required_role")
 
         if not role_id:
+            continue
+
+        if banned and settings["global_bans"]:
+            continue
+
+        if guild.id != interaction.guild_id and not settings["global_sync"]:
             continue
 
         if required_role_id:
@@ -278,6 +298,7 @@ async def finalize_verification(bot: commands.Bot, cog: commands.Cog, interactio
         user=interaction.user,
         vrchat_id=vrchat_id,
         origin_guild=interaction.guild,
+        reason="This user is on the global ban list (the origin server has it disabled)" if banned else None,
         verified=verified
     )
 
@@ -386,6 +407,11 @@ class AgeVerifyButton(ui.Button):
 
         if await maintenance_blocked(interaction, language):
             return
+
+        vrchat_id = await get_vrchat_id_from_discord(interaction.user.id)
+        if vrchat_id:
+            cog = interaction.client.get_cog("Verification")
+            return await cog.grant_existing_verification(interaction, vrchat_id, language)
 
         await interaction.response.send_modal(VRChatUsername(language))
 
@@ -550,7 +576,7 @@ class VRChatUsername(ui.Modal):
         if existing_vrc_id:
             return await modal_interaction.followup.send(view=notice(get_text("linked_discord", language, vrc_id=existing_vrc_id), language), ephemeral=True)
 
-        if await is_banned(modal_interaction.user.id):
+        if settings["global_bans"] and await is_banned(modal_interaction.user.id):
             return await modal_interaction.followup.send(view=notice(get_text("banned_discord", language), language), ephemeral=True)
 
         user_input = self.userID.value.strip()
@@ -567,7 +593,7 @@ class VRChatUsername(ui.Modal):
             )
             return await modal_interaction.followup.send(view=invalid_layout, ephemeral=True)
 
-        if await is_banned(clean_id):
+        if settings["global_bans"] and await is_banned(clean_id):
             return await modal_interaction.followup.send(view=notice(get_text("banned_vrchat", language), language), ephemeral=True)
 
         if await is_vrchat_id_verified(clean_id):
@@ -722,6 +748,56 @@ class SetPrefixButton(ui.Button):
     async def callback(self, interaction: Interaction):
         await interaction.response.send_modal(PrefixModal(self.wizard))
 
+class GlobalToggleSelect(ui.Select):
+    def __init__(self, wizard: "SetupWizardView", setting: str):
+        language = wizard.selected_language
+        enabled = getattr(wizard, setting)
+        super().__init__(
+            options=[
+                discord.SelectOption(label=get_text("opt_keep_on", language), value="on", emoji="✅", default=enabled),
+                discord.SelectOption(label=get_text("opt_turn_off", language), value="off", emoji="✖️", default=not enabled)
+            ]
+        )
+        self.wizard = wizard
+        self.setting = setting
+
+    async def callback(self, interaction: Interaction):
+        setattr(self.wizard, self.setting, self.values[0] == "on")
+        await self.wizard.update_wizard(interaction)
+
+class WhatsThisButton(ui.Button):
+    def __init__(self, wizard: "SetupWizardView", setting: str):
+        super().__init__(
+            label=get_text("btn_whats_this", wizard.selected_language),
+            emoji="❔",
+            style=ButtonStyle.secondary
+        )
+        self.wizard = wizard
+        self.setting = setting
+
+    async def callback(self, interaction: Interaction):
+        language = self.wizard.selected_language
+        view = static_layout(
+            ui.Container(
+                ui.TextDisplay(f"# ❔ {get_text(f'name_{self.setting}', language)}"),
+                sep(),
+                ui.TextDisplay(get_text(f"help_{self.setting}", language)),
+                accent_colour=discord.Color.blurple()
+            )
+        )
+        await interaction.response.send_message(view=view, ephemeral=True)
+
+def toggle_items(wizard: "SetupWizardView", number: int, setting: str) -> tuple[ui.Section, ui.ActionRow]:
+    language = wizard.selected_language
+    name = get_text(f"name_{setting}", language)
+    return (
+        ui.Section(
+            ui.TextDisplay(f"### {number}. {name}"),
+            accessory=WhatsThisButton(wizard, setting)
+        ),
+        ui.ActionRow(GlobalToggleSelect(wizard, setting))
+    )
+
 class FinishSetupButton(ui.Button):
     def __init__(self, wizard: "SetupWizardView"):
         super().__init__(label=get_wizard_text(wizard.selected_language)["btn_finish"], style=ButtonStyle.success, disabled=not wizard.is_ready())
@@ -731,7 +807,7 @@ class FinishSetupButton(ui.Button):
         await self.wizard.finish_setup(interaction)
 
 class SetupWizardView(ui.LayoutView):
-    def __init__(self, bot: commands.Bot, cog: commands.Cog, author: discord.Member, log_channel: discord.TextChannel, language: str = DEFAULT_LANGUAGE):
+    def __init__(self, bot: commands.Bot, cog: commands.Cog, author: discord.Member, log_channel: discord.TextChannel, language: str = DEFAULT_LANGUAGE, global_bans: bool = True, global_sync: bool = True):
         super().__init__(timeout=300)
         self.bot = bot
         self.cog = cog
@@ -743,6 +819,8 @@ class SetupWizardView(ui.LayoutView):
         self.selected_channel: Optional[discord.TextChannel] = None
         self.selected_prefix: str = "AVS-"
         self.selected_language: str = language if language in LANGUAGES else DEFAULT_LANGUAGE
+        self.global_bans: bool = global_bans
+        self.global_sync: bool = global_sync
 
         self.build()
 
@@ -768,20 +846,17 @@ class SetupWizardView(ui.LayoutView):
         footer = t["footer_ready"] if self.is_ready() else t["footer_not_ready"]
 
         self.add_item(ui.Container(
-            ui.TextDisplay(f"# ⚙️ O-SAVS {t['title']}"),
-            ui.TextDisplay(f"-# {t['subtitle']}"),
-            sep(),
             ui.TextDisplay(
+                f"# ⚙️ O-SAVS {t['title']}\n-# {t['subtitle']}\n"
                 f"{t['intro']}\n\n"
                 f"**{t['log_created']}:** {self.log_channel.mention}"
             ),
-        ))
-
-        self.add_item(ui.Container(
             ui.TextDisplay(f"### 1. {t['h_language']}\n{language_str}"),
             ui.ActionRow(WizardMultiLanguageSelect1(self)),
             ui.ActionRow(WizardMultiLanguageSelect2(self)),
-            sep(),
+        ))
+
+        self.add_item(ui.Container(
             ui.TextDisplay(f"### 2. {t['h_verified']}\n{role_str}"),
             ui.ActionRow(WizardRoleSelect(self, "verified")),
             sep(),
@@ -798,6 +873,9 @@ class SetupWizardView(ui.LayoutView):
                 ui.TextDisplay(f"### 5. {t['h_prefix']}\n`{self.selected_prefix}`"),
                 accessory=SetPrefixButton(self)
             ),
+            sep(),
+            *toggle_items(self, 6, "global_bans"),
+            *toggle_items(self, 7, "global_sync"),
         ))
 
         self.add_item(ui.Container(
@@ -823,6 +901,10 @@ class SetupWizardView(ui.LayoutView):
         language_obj = get_language(language)
         language_label = f"{language_obj.emoji} {language_obj.native}"
         target_log_channel = self.log_channel
+        global_bans = self.global_bans
+        global_sync = self.global_sync
+        bans_label = "Enabled" if global_bans else "Disabled"
+        sync_label = "Enabled" if global_sync else "Disabled"
 
         await save_server_settings(
             guild_id=guild.id,
@@ -831,7 +913,9 @@ class SetupWizardView(ui.LayoutView):
             verification_logs=target_log_channel.id,
             av_start_code=prefix,
             required_role=required_role.id if required_role else None,
-            language=language
+            language=language,
+            global_bans=global_bans,
+            global_sync=global_sync
         )
 
         thank_you_layout = static_layout(
@@ -848,7 +932,9 @@ class SetupWizardView(ui.LayoutView):
                     f"**Verify Channel:** {verify_channel.mention}\n"
                     f"**Verification Logs:** {target_log_channel.mention}\n"
                     f"**Code Prefix:** `{prefix}`\n"
-                    f"**Server Language:** {language_label}"
+                    f"**Server Language:** {language_label}\n"
+                    f"**Global Ban List:** {bans_label}\n"
+                    f"**Global Verification Sync:** {sync_label}"
                 ),
                 sep(),
                 ui.TextDisplay(
@@ -866,13 +952,26 @@ class SetupWizardView(ui.LayoutView):
         except discord.Forbidden:
             return await interaction.followup.send(view=notice(f"⚠️ Settings saved, but lacked permissions to send panel in {verify_channel.mention}."), ephemeral=True)
 
-        verified_lookup = await get_verified_among([m.id for m in guild.members])
+        if global_bans:
+            role_holders = await get_verified_among([m.id for m in verified_role.members])
+            for member in list(verified_role.members):
+                if not await is_pair_banned(member.id, role_holders.get(member.id)):
+                    continue
+                try:
+                    await member.remove_roles(verified_role, reason="O-SAVS setup: Global ban list enabled")
+                    await asyncio.sleep(0.5)
+                except (discord.Forbidden, discord.HTTPException) as e:
+                    logging.error(f"[Setup Log Error - {guild.id}] {e}")
+
+        verified_lookup = await get_verified_among([m.id for m in guild.members]) if global_sync else {}
         synced_count = 0
 
         for discord_id, vrchat_id in verified_lookup.items():
             member = guild.get_member(discord_id)
             if member and verified_role not in member.roles:
                 if required_role and required_role not in member.roles:
+                    continue
+                if global_bans and await is_pair_banned(discord_id, vrchat_id):
                     continue
 
                 try:
@@ -907,6 +1006,8 @@ class SetupWizardView(ui.LayoutView):
                     f"- **Required Pre-Role:** {required_role.mention if required_role else 'None'}\n"
                     f"- **Code Prefix:** `{prefix}`\n"
                     f"- **Server Language:** {language_label}\n"
+                    f"- **Global Ban List:** {bans_label}\n"
+                    f"- **Global Verification Sync:** {sync_label}\n"
                     f"- **Synced Users:** `{synced_count}`"
                 ),
                 accent_colour=discord.Colour.green()
@@ -1251,10 +1352,14 @@ class Verification(commands.Cog):
 
         log_colour = discord.Color.blue() if "Link" in action or "Verified" in action else discord.Color.orange()
 
+        caution = None
+        if not settings["global_bans"] and await is_pair_banned(member.id, vrchat_id):
+            caution = settings.get("language") or DEFAULT_LANGUAGE
+
         max_retries = 3
         for attempt in range(max_retries):
             try:
-                await send_log(log_channel, f"🛡️ {action}", log_colour, fields, verified)
+                await send_log(log_channel, f"🛡️ {action}", log_colour, fields, verified, caution)
                 await asyncio.sleep(0.5)
                 break
             except discord.Forbidden as e:
@@ -1271,6 +1376,55 @@ class Verification(commands.Cog):
             except Exception as e:
                 logging.error(f"[Dispatch Log Error - {guild.id}] {e}")
                 break
+
+    async def grant_existing_verification(self, interaction: Interaction, vrchat_id: str, language: Optional[str]):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+
+        async def reply(key: str, **values):
+            await interaction.followup.send(view=notice(get_text(key, language, **values), language), ephemeral=True)
+
+        guild = interaction.guild
+        member = interaction.user
+        settings = await get_server_settings(guild.id)
+
+        if settings["global_bans"]:
+            if await is_banned(member.id):
+                return await reply("banned_discord")
+            if await is_banned(vrchat_id):
+                return await reply("banned_vrchat")
+
+        required_role_id = settings.get("required_role")
+        req_role = guild.get_role(required_role_id) if required_role_id else None
+        if req_role and req_role not in member.roles:
+            return await reply("required_role", role=req_role.mention)
+
+        role_id = settings.get("verified_role")
+        role = guild.get_role(role_id) if role_id else None
+        if not role:
+            return await reply("linked", guild=guild.name)
+
+        if role not in member.roles:
+            verified = current_moment()
+            try:
+                await member.add_roles(role, reason="O-SAVS: Verify button, existing global verification")
+            except (discord.Forbidden, discord.HTTPException) as e:
+                logging.error(f"[Verify Button Error - {guild.id}] {e}")
+                return await reply("linked", guild=guild.name)
+
+            try:
+                await self.send_verify_log(
+                    guild=guild,
+                    action="User Verified",
+                    member=member,
+                    vrchat_id=vrchat_id,
+                    operator=self.bot.user,
+                    reason="Pressed Age Verify (existing global verification)",
+                    verified=verified
+                )
+            except Exception as e:
+                logging.error(f"[Verify Button Error - {guild.id}] {e}")
+
+        await reply("verified_existing", guild=guild.name)
 
     async def servers_with_verified_role(self, user_id: int) -> list[str]:
         names = []
@@ -1426,7 +1580,9 @@ class Verification(commands.Cog):
 
         wizard_view = SetupWizardView(
             self.bot, self, interaction.user, target_log_channel,
-            language=existing_settings.get("language") or DEFAULT_LANGUAGE
+            language=existing_settings.get("language") or DEFAULT_LANGUAGE,
+            global_bans=existing_settings["global_bans"],
+            global_sync=existing_settings["global_sync"]
         )
 
         try:
@@ -1459,7 +1615,10 @@ class Verification(commands.Cog):
         role_id = settings.get("verified_role")
         required_role_id = settings.get("required_role")
 
-        if not role_id:
+        if not role_id or not settings["global_sync"]:
+            return
+
+        if settings["global_bans"] and await is_pair_banned(member.id, vrchat_id):
             return
 
         if required_role_id:
@@ -1504,12 +1663,14 @@ class Verification(commands.Cog):
         required_role_id = settings.get("required_role")
         verified_role_id = settings.get("verified_role")
 
-        if not required_role_id or not verified_role_id:
+        if not required_role_id or not verified_role_id or not settings["global_sync"]:
             return
 
         if any(r.id == required_role_id for r in added_roles):
             vrchat_id = await get_vrchat_id_from_discord(after.id)
-            if not vrchat_id or await is_banned(after.id):
+            if not vrchat_id:
+                return
+            if settings["global_bans"] and await is_pair_banned(after.id, vrchat_id):
                 return
 
             verified_role = after.guild.get_role(verified_role_id)
@@ -1544,7 +1705,7 @@ class Verification(commands.Cog):
             role_id = settings.get("verified_role")
             required_role_id = settings.get("required_role")
 
-            if not role_id:
+            if not role_id or not settings["global_sync"]:
                 continue
 
             role = guild.get_role(role_id)
@@ -1563,7 +1724,7 @@ class Verification(commands.Cog):
                     continue
 
                 if member.id in verified_map and role not in member.roles:
-                    if await is_banned(member.id):
+                    if settings["global_bans"] and await is_pair_banned(member.id, verified_map[member.id]):
                         continue
 
                     try:
