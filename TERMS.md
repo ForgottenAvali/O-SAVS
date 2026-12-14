@@ -1,6 +1,6 @@
 # O-SAVS Terms of Service
 
-*Last Updated: December 11, 2026*
+*Last Updated: December 13, 2026*
 
 By inviting, configuring, or using O-SAVS ("the bot") in your Discord server, or by verifying through the bot as an end-user, you agree to the following terms:
 
@@ -12,15 +12,16 @@ By inviting, configuring, or using O-SAVS ("the bot") in your Discord server, or
   - Users also may not attempt to link multiple Discord accounts to a single VRChat profile or use alternate accounts to bypass an existing global ban.
 
 ## 2. Server Administrator Responsibilities & Bot Access
-- **Role Hierarchy & Setup Permissions:** Server owners are responsible for ensuring O-SAVS has the required permissions (`Manage Roles`, `Manage Channels`, `Send Messages`, `Embed Links`, `Read Message History`, `View CHannels`, `Send Messages`) and that the bot's highest role is positioned above any verified roles.
+- **Role Hierarchy & Setup Permissions:** Server owners are responsible for ensuring O-SAVS has the required permissions (`Manage Roles`, `Manage Channels`, `Send Messages`, `Embed Links`, `Read Message History`, `View Channels`) and that the bot's highest role is positioned above any verified roles.
 - **Language & Server Configuration:** Administrators are responsible for configuring default server languages and ensuring panel setups comply with community needs.
+- **Global Protection Settings:** During `/setup`, administrators choose whether their server applies the global ban list and the global verification sync. Both are on by default. Administrators who turn the ban list off accept that globally banned users can verify and receive the verified role in their server, and are responsible for that choice.
 - **Access Management:** Server administrators must comply with Discord's Community Guidelines regarding age-gated channels and content moderation.
 - **System Administration & Support Access:** The O-SAVS administrators reserve the right to audit server installations and generate temporary, single-use access links through the official O-SAVS Admin Dashboard, exclusively for technical support, verification abuse investigations, security auditing, or compliance checks.
 
 ## 3. Global Banning & System Exclusions
 
 ### 3.1 Global User Bans
-- **Scope:** Global bans issued by O-SAVS administrators revoke verification status and block users from verifying across **all** participating Discord servers using the bot. A global ban does not remove anyone from a Discord server. Server-level administrators cannot override a global system ban within their own guilds.
+- **Scope:** Global bans issued by O-SAVS administrators remove the verified role and block users from getting it in every participating Discord server that applies the global ban list, which is the default. Servers that turn the list off are not affected: banned users can still verify there, and the server's verification log shows a caution. A global ban does not remove anyone from a Discord server. Server-level administrators can choose whether their server applies the list, but cannot lift or change a ban.
 
 ### 3.2 Global Server Bans
 - **Grounds:** O-SAVS Administration may globally ban a server for violating these Terms, abusing or attempting to exploit the bot, hosting or enabling verification abuse or ban evasion, or operating in violation of Discord's Community Guidelines or Terms of Service. Bans are issued at the sole discretion of O-SAVS Administration.
@@ -34,7 +35,7 @@ By using the bot or having it in your server, you acknowledge that message conte
 Users and servers who believe a global ban was issued in error may file an appeal by joining the [Noodle's Nexus](https://discord.gg/PeXzxBeUcB) support server. Decisions made by O-SAVS Administration regarding global bans are final.
 
 ### 3.5 Ban Information Requests
-Group owners or their representatives who wish to request information about a specific user's or server's global ban may do so through the [Noodle's Nexus](https://discord.gg/PeXzxBeUcB) support server by providing a valid reason for the request. If the request is approved, O-SAVS Administration will show the evidence it relied on for that ban. Information about other people that is not relevant to the ban may be removed.
+A caution in a verification log does not include the reason for a ban. Group owners or their representatives who wish to request information about a specific user's or server's global ban may do so through the [Noodle's Nexus](https://discord.gg/PeXzxBeUcB) support server by providing a valid reason for the request. If the request is approved, O-SAVS Administration will show the evidence it relied on for that ban. Information about other people that is not relevant to the ban may be removed.
 
 ## 4. Service Availability & Modification
 O-SAVS is provided on an **"AS IS"** and **"AS AVAILABLE"** basis without warranties of any kind. The developer and/or administrators reserve the right to modify, suspend, or terminate bot operations, or revoke access to specific users/servers violating these terms, at any time without prior notice.
