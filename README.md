@@ -105,6 +105,8 @@ When you press **Complete Setup**, the settings are saved, and the verification 
 
 O-SAVS Administration manages the bot through a standalone desktop application rather than in-server commands. It communicates with the bot over an authenticated internal HTTP API.
 
+> **Self-hosting?** The O-SAVS dashboard app is not included in any download. The [Dashboard package](#choose-your-download) provides the API only, so you have to build your own dashboard app. The features below describe the one used by O-SAVS Administration.
+
 - **Account Management.** Link and unlink Discord–VRChat accounts, and globally ban or unban Discord and VRChat IDs. A dedicated list view separates linked users from banned users.
 - **Server Management.** View every server the bot is in, ban or unban entire servers, and request temporary, single-use support invites for auditing purposes. Invites are sent to the administrator by direct message, so the dashboard account must be linked to a Discord ID.
 - **Server Removal.** Remove the bot from a server on demand. This action requires the administrator's personal authorization code and a stated reason. The Leave Server button is greyed out for the primary server, which is labelled "(Primary)" in the list, and the bot refuses to leave or ban it from any entry point (the dashboard or the `/admin` commands).
@@ -143,7 +145,7 @@ The bot loads **one** administration cog at startup, in the following order of p
 2. **`cogs/admin_commands.py`** enables `/admin` slash commands, restricted to the user IDs in the admin allow-list.
 3. **Neither present.** The bot runs normally without administration tools.
 
-> **Not running the dashboard app?** The Admin Dashboard is only used by O-SAVS Administration. If you are self-hosting, delete `admin_api.py`, `admin_app_db.py`, `admin_update.py`, and `create_admin.py`. The bot will automatically fall back to the slash commands below. Keep `admin_core.py`, which both options depend on. To run with no administration tools at all, also delete `admin_commands.py`.
+> Each [download](#choose-your-download) includes only the files for its own administration option. `admin_core.py` is in all three. For no administration tools at all, use the NoAdmin package: it can't link or unlink accounts, manage global bans or server bans, or toggle Maintenance Mode.
 
 ### Admin Allow-List
 
@@ -204,6 +206,22 @@ Ban reasons in `banned_users`, `banned_servers` and `action_log` are encrypted b
 
 ## Installation & Host Setup
 
+### Choose Your Download
+
+Each release has three install packages. Download **one** of them from the release's **Assets** list.
+
+| Package | Administration | Admin files in `cogs/` |
+| --- | --- | --- |
+| `O-SAVS-<version>-Commands.zip` | `/admin` slash commands in Discord. Recommended for self-hosters. | `admin_core.py`, `admin_commands.py` |
+| `O-SAVS-<version>-Dashboard.zip` | The HTTP API for an admin dashboard. **The dashboard app is not included.** | `admin_core.py`, `admin_api.py`, `admin_app_db.py`, `admin_update.py`, `create_admin.py` |
+| `O-SAVS-<version>-NoAdmin.zip` | None. No admin commands or API. | `admin_core.py` |
+
+> **No dashboard app is included.** The Dashboard package only provides the bot-side API. You have to build the dashboard app yourself to use it. If you don't plan to, download the Commands or NoAdmin package.
+
+Verification and `/setup` work the same in all three. GitHub's automatic **Source code** archives are not install packages.
+
+> **Switching packages?** Delete the old package's admin files from `cogs/` first, because unzipping over an install doesn't remove them. A leftover `admin_api.py` also takes priority over the `/admin` commands. Before moving to NoAdmin, turn [Maintenance Mode](#maintenance-mode) off, since it stays on across restarts and NoAdmin has no way to disable it.
+
 ### Prerequisites & Permissions
 
 - **Python** 3.10 or higher.
@@ -243,7 +261,7 @@ Required:
 - `CONTACT`: Contact information included in the user agent sent to the VRChat API.
 - `BAN_REASON_KEY`: Secret used to encrypt ban reasons (32+ random characters). Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Keep it private and backed up; losing it makes stored reasons unreadable.
 
-Admin Dashboard only:
+Dashboard package only:
 
 - `ADMIN_API_HOST`: Address the admin API listens on.
 - `ADMIN_API_PORT`: Port the admin API listens on.
@@ -260,7 +278,7 @@ Admin Dashboard only:
 
 ### 4. Configure the Admin Allow-List
 
-Add the Discord user IDs of your administrators to `utils/administrator_user_ids.json`. See [Admin Allow-List](#admin-allow-list).
+Skip this step for the NoAdmin package. Otherwise, add the Discord user IDs of your administrators to `utils/administrator_user_ids.json`. See [Admin Allow-List](#admin-allow-list).
 
 ### 5. Start the Bot
 
@@ -296,11 +314,11 @@ O-SAVS/
     cogs/
       verification.py       Verification flow, panels, /setup wizard
       admin_core.py         Shared admin logic (required by both admin options)
-      admin_api.py          Dashboard HTTP API (optional)
-      admin_app_db.py       Dashboard accounts and audit log (optional)
-      admin_update.py       Dashboard update checks (optional)
-      admin_commands.py     /admin slash commands (optional)
-      create_admin.py       Create dashboard accounts, set authorization codes
+      admin_api.py          Dashboard HTTP API (Dashboard package)
+      admin_app_db.py       Dashboard accounts and audit log (Dashboard package)
+      admin_update.py       Dashboard update checks (Dashboard package)
+      admin_commands.py     /admin slash commands (Commands package)
+      create_admin.py       Create dashboard accounts, set authorization codes (Dashboard package)
     data/
       database.py           Bot database access and ban reason encryption
       languages.py          All localized text
