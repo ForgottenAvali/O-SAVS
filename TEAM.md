@@ -20,7 +20,7 @@
         <img src="https://raw.githubusercontent.com/ForgottenAvali/O-SAVS_Assets/main/Team%20Images/Kanokochan.png" width="120" alt="Kanokochan" />
       </a><br />
       <b>Kanokochan</b><br />
-      <img src="https://img.shields.io/badge/Administrator-0077B6?style=flat" alt="Administrator" /><br />
+      <img src="https://img.shields.io/badge/Administrator%2FTranslation-0077B6?style=flat" alt="Administrator / Translation" /><br />
       <sub>VRC: <a href="https://vrchat.com/home/user/usr_2ade7881-1831-4d14-abb3-b3b636c00c95"><b>Kanokochan</b></a></sub><br />
       <sub>Discord: <code>kanokochan</code></sub>
     </td>
@@ -29,7 +29,7 @@
         <img src="https://raw.githubusercontent.com/ForgottenAvali/O-SAVS_Assets/main/Team%20Images/GenuineCrysis.png" width="120" alt="Genuine-Crysis" />
       </a><br />
       <b>Genuine-Crysis</b><br />
-      <img src="https://img.shields.io/badge/Administrator-0077B6?style=flat" alt="Administrator" /><br />
+      <img src="https://img.shields.io/badge/Administrator%2FTranslation-0077B6?style=flat" alt="Administrator / Translation" /><br />
       <sub>VRC: <a href="https://vrchat.com/home/user/usr_73589f94-d4d8-4c44-ad5f-93f3ffbef925"><b>Genuine-Crysis</b></a></sub><br />
       <sub>Discord: <code>genuine_crysis</code></sub>
     </td>
